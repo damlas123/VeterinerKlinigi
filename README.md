@@ -258,6 +258,7 @@ dotnet test
 |---|---|
 | `AppointmentRulesTests` | Zaman aralığı çakışması (10:00-10:30 varken 10:15 çakışır, 10:30 çakışmaz), müsaitlik aralığına sığma, 15 dk hizalama, uygun saat üretimi |
 | `AppointmentManagerTests` | Randevunun *Bekliyor* olarak oluşması, süre/ücretin hizmetten kopyalanması, hizmet süresiyle çakışma (409), müsaitlik ve klinik saatleri dışı, geçmiş tarih, başka üyenin hayvanı (404), veterinerin randevu açamaması, onay/ret/iptal yetkileri, reddedilen randevunun saati boşaltması, uygun saat listesi |
+| `ExaminationNoteTests` | Muayene notunu sadece randevunun hekiminin, onaylanmış ve saati gelmiş randevuya bir kez girebilmesi; not girilince randevunun *Tamamlandı* olması; notu sadece yazan hekimin düzenleyebilmesi |
 | `AccessScopeTests` | Üyenin sadece kendi hayvanlarını ve aşı takvimini görmesi, id değiştirerek başkasının kaydına erişememesi, veterinerin sadece kendi hastalarını görmesi |
 
 ### Elle test senaryoları
