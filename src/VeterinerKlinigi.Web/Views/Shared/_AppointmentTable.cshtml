@@ -9,17 +9,32 @@
     var showVet = ViewData["ShowVet"] as bool? ?? true;
     var list = Model.ToList();
     var tableId = "tbl" + Guid.NewGuid().ToString("N")[..8];
+
+    // Randevu listesi sayfalarında üstte filtre formu (_AppointmentFilter) vardır; arama sunucuda yapılır.
+    // Filtre formu olmayan yerlerde (ör. dashboard) tablo içi hızlı arama gösterilir.
+    var filter = ViewData["Filter"] as AppointmentFilter;
+    var isFiltered = filter is not null && (!string.IsNullOrWhiteSpace(filter.Search) || filter.Status is not null
+        || filter.From is not null || filter.To is not null || filter.VeterinarianId is not null || filter.ClinicId is not null);
 }
 @if (list.Count == 0)
 {
     <div class="pv-empty">
-        <i class="bi bi-calendar-x"></i>
-        <p class="mb-0">Gösterilecek randevu yok.</p>
+        @if (isFiltered)
+        {
+            <i class="bi bi-search"></i>
+            <p class="mb-2">Aramanıza ve filtrelerinize uyan randevu bulunamadı.</p>
+            <a href="?" class="btn btn-sm btn-outline-primary rounded-pill">Filtreleri temizle</a>
+        }
+        else
+        {
+            <i class="bi bi-calendar-x"></i>
+            <p class="mb-0">Gösterilecek randevu yok.</p>
+        }
     </div>
 }
 else
 {
-    if (list.Count > 5)
+    if (filter is null && list.Count > 5)
     {
         <div class="pv-table-tools mb-3">
             <div class="pv-search">

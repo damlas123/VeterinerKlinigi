@@ -22,11 +22,12 @@ public sealed class AppointmentsController : ApiControllerBase
         _appointmentService = appointmentService;
     }
 
-    /// <summary>GET /api/appointments?status=Pending&amp;from=2026-11-01&amp;to=2026-11-30</summary>
+    /// <summary>GET /api/appointments?search=pamuk&amp;status=Pending&amp;from=2026-11-01&amp;to=2026-11-30</summary>
     [HttpGet]
     [Authorize(Policy = ApiPolicies.ReadAccess)]
     [ProducesResponseType<List<AppointmentDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<AppointmentDto>>> GetAll(
+        [FromQuery] string? search,
         [FromQuery] AppointmentStatus? status,
         [FromQuery] DateOnly? from,
         [FromQuery] DateOnly? to,
@@ -34,7 +35,7 @@ public sealed class AppointmentsController : ApiControllerBase
         [FromQuery] int? petId,
         CancellationToken cancellationToken)
     {
-        var filter = new AppointmentFilter { Status = status, From = from, To = to, VeterinarianId = veterinarianId, PetId = petId };
+        var filter = new AppointmentFilter { Search = search, Status = status, From = from, To = to, VeterinarianId = veterinarianId, PetId = petId };
         return Ok(await _appointmentService.GetListAsync(filter, cancellationToken));
     }
 

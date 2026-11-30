@@ -50,6 +50,9 @@ public record AppointmentDetailDto(
 /// <summary>Randevu listesini filtrelemek için.</summary>
 public class AppointmentFilter
 {
+    /// <summary>Hayvan adı, sahip adı, hizmet veya hekim adında arama (ör. "Pamuk").</summary>
+    public string? Search { get; set; }
+
     public AppointmentStatus? Status { get; set; }
 
     public DateOnly? From { get; set; }

@@ -163,7 +163,7 @@ Tüm uçlar JSON döner; hatalar **ProblemDetails** biçimindedir (`400` doğrul
 | GET | `/api/services?clinicId=` , `/api/services/{id}` | Herkes | Hizmetler |
 | GET | `/api/veterinarians?clinicId=&serviceId=&specialty=`, `/{id}` | Herkes | Veterinerler (+ müsaitlik) |
 | GET | `/api/pets`, `/api/pets/{id}`, `/api/pets/{id}/vaccinations` | Giriş | Rolüne göre görebildiği hayvanlar, aşı takvimi |
-| GET | `/api/appointments?status=&from=&to=&veterinarianId=&petId=` | Giriş | Rolüne göre randevular |
+| GET | `/api/appointments?search=&status=&from=&to=&veterinarianId=&petId=` | Giriş | Rolüne göre randevular (hayvan/sahip/hizmet/hekim adında arama, durum ve tarih filtresi) |
 | GET | `/api/appointments/{id}` | Giriş | Randevu detayı |
 | GET | `/api/appointments/available-slots?serviceId=&date=&veterinarianId=` | Giriş | Uygun saatler |
 | POST | `/api/appointments` | JWT (Üye/Admin) | Randevu oluştur → `201 Created` |

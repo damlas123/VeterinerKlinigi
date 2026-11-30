@@ -47,9 +47,25 @@ public class AppointmentManager : ManagerBase, IAppointmentService
         // Sahiplik filtresi: üye kendi randevularını, veteriner kendisine ait olanları, admin tümünü görür.
         var query = Appointments.QueryNoTracking().VisibleTo(CurrentUser);
 
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim();
+            query = query.Where(a => a.Pet.Name.Contains(search)
+                || (a.Owner.FirstName + " " + a.Owner.LastName).Contains(search)
+                || a.Service.Name.Contains(search)
+                || a.Veterinarian.FullName.Contains(search));
+        }
+
         if (filter.Status is AppointmentStatus status)
         {
             query = query.Where(a => a.Status == status);
+        }
+
+        // Başlangıç tarihi bitişten sonra girilmişse (ör. 30.11 - 01.11) tarihler yer değiştirir;
+        // aksi halde sorgu hiçbir kayıt döndürmez ve kullanıcı neden boş geldiğini anlayamaz.
+        if (filter.From is DateOnly f && filter.To is DateOnly t && f > t)
+        {
+            (filter.From, filter.To) = (t, f);
         }
 
         if (filter.From is DateOnly from)
