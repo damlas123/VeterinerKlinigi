@@ -35,12 +35,12 @@
                         </div>
                         <div class="col-md-6">
                             <label asp-for="OpeningTime" class="form-label"></label>
-                            <input asp-for="OpeningTime" class="form-control" step="900" />
+                            <input asp-for="OpeningTime" type="time" asp-format="{0:HH:mm}" class="form-control" step="900" />
                             <span asp-validation-for="OpeningTime" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="ClosingTime" class="form-label"></label>
-                            <input asp-for="ClosingTime" class="form-control" step="900" />
+                            <input asp-for="ClosingTime" type="time" asp-format="{0:HH:mm}" class="form-control" step="900" />
                             <span asp-validation-for="ClosingTime" class="text-danger small"></span>
                         </div>
                         <div class="col-12">

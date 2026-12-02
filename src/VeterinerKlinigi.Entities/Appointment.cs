@@ -47,6 +47,13 @@ public class Appointment
     public DateTime CreatedAt { get; set; }
 
     /// <summary>
+    /// Hayvanın kliniğe geldiği an. Sekreter (veya Admin) "Geldi" olarak işaretler.
+    /// Veteriner muayene notunu sadece gelmiş hastanın randevusuna girebilir.
+    /// Saati geçtiği halde işaretlenmeyen randevu otomatik olarak "Tamamlanmadı" olur.
+    /// </summary>
+    public DateTime? CheckedInAt { get; set; }
+
+    /// <summary>
     /// Randevunun bitiş saati (başlangıç + süre). Veritabanına yazılmaz.
     /// DİKKAT: LINQ sorgularının Where kısmında kullanılamaz (SQL'e çevrilemez);
     /// sorgularda AppointmentDate.AddMinutes(Duration) yazılmalıdır.

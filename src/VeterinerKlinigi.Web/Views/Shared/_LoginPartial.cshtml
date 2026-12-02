@@ -1,10 +1,26 @@
 @using System.Security.Claims
+@inject VeterinerKlinigi.Business.Abstract.INotificationService NotificationService
 @* Sağ üst köşe: giriş yapılmamışsa Giriş/Kayıt, yapılmışsa kullanıcı menüsü. *@
 @if (User.Identity?.IsAuthenticated == true)
 {
     var fullName = User.FindFirst(AppClaimTypes.FullName)?.Value ?? User.Identity.Name;
-    var roleText = User.IsInRole(RoleNames.Admin) ? "Yönetici" : User.IsInRole(RoleNames.Veterinarian) ? "Veteriner Hekim" : "Üye";
+    var roleText = User.IsInRole(RoleNames.Admin) ? "Yönetici"
+        : User.IsInRole(RoleNames.Veterinarian) ? "Veteriner Hekim"
+        : User.IsInRole(RoleNames.Secretary) ? "Sekreter"
+        : "Üye";
+    var unreadCount = await NotificationService.GetUnreadCountAsync();
     <ul class="navbar-nav align-items-lg-center gap-2">
+        <li class="nav-item">
+            <a class="nav-link position-relative pv-bell" asp-area="" asp-controller="Notifications" asp-action="Index"
+               title="Bildirimler" aria-label="Bildirimler@(unreadCount > 0 ? $" ({unreadCount} okunmamış)" : "")">
+                <i class="bi @(unreadCount > 0 ? "bi-bell-fill" : "bi-bell") fs-5"></i>
+                @if (unreadCount > 0)
+                {
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">@(unreadCount > 99 ? "99+" : unreadCount.ToString())</span>
+                }
+                <span class="d-lg-none ms-1">Bildirimler</span>
+            </a>
+        </li>
         <li class="nav-item">
             <a class="btn btn-primary rounded-pill px-3" asp-area="" asp-controller="Panel" asp-action="Index">
                 <i class="bi bi-speedometer2 me-1"></i>Panelim

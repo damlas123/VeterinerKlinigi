@@ -48,6 +48,26 @@ public class DbSeeder
             await SeedDemoDataAsync(options.DemoPassword);
             _logger.LogInformation("Örnek veriler (klinik, hizmet, veteriner, üye, randevu) eklendi.");
         }
+
+        // Sekreter rolü sonradan eklendi: mevcut veritabanlarında da demo sekreter hesabı oluşsun.
+        if (options.CreateDemoData)
+        {
+            await SeedSecretaryAsync(options.DemoPassword);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // DEMO SEKRETER HESABI (sekreter@pativet.test)
+    // ------------------------------------------------------------------
+    public const string DemoSecretaryEmail = "sekreter@pativet.test";
+
+    private async Task SeedSecretaryAsync(string demoPassword)
+    {
+        if (await _userManager.FindByEmailAsync(DemoSecretaryEmail) is null)
+        {
+            await NewUserAsync("Selin", "Koç", DemoSecretaryEmail, "0264 000 00 10", demoPassword, RoleNames.Secretary);
+            _logger.LogInformation("Demo sekreter hesabı oluşturuldu: {Email}", DemoSecretaryEmail);
+        }
     }
 
     // ------------------------------------------------------------------

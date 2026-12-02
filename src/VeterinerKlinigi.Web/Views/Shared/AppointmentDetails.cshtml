@@ -116,6 +116,36 @@
             <div class="card-body d-grid gap-2">
                 <h2 class="h6 text-body-secondary mb-1">İşlemler</h2>
 
+                @* Akış: sekreter hastayı "Geldi" işaretler → veteriner muayene notunu girip tamamlar.
+                   Gelmeyen hasta için randevu "Tamamlanmadı" olur (otomatik veya elle). *@
+                @if (a.CheckedInAt is not null && a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
+                {
+                    <div class="alert alert-success small py-2 mb-1"><i class="bi bi-person-check me-1"></i>Hasta @a.CheckedInAt.Value.ToString("HH:mm")'de geldi.</div>
+                }
+                @if (Model.CanCheckIn && area is "Secretary" or "Admin")
+                {
+                    <form asp-action="CheckIn" asp-route-id="@a.Id" method="post" class="d-grid">
+                        <button type="submit" class="btn btn-primary rounded-pill"><i class="bi bi-person-check me-1"></i>Geldi</button>
+                    </form>
+                }
+                @if (Model.CanComplete)
+                {
+                    <a asp-action="Complete" asp-route-id="@a.Id" class="btn btn-primary rounded-pill"><i class="bi bi-clipboard2-check me-1"></i>Muayeneyi tamamla</a>
+                }
+                else if (area == "Veterinarian" && a.CheckedInAt is null && a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved
+                         && a.AppointmentDate.Date == DateTime.Today)
+                {
+                    <p class="small text-body-secondary mb-1"><i class="bi bi-hourglass-split me-1"></i>Hasta geldiğinde sekreter "Geldi" olarak işaretleyince muayeneyi tamamlayabilirsiniz.</p>
+                }
+                @if (Model.CanMarkNotCompleted && area != "Member")
+                {
+                    <form asp-action="NotCompleted" asp-route-id="@a.Id" method="post" class="d-grid"
+                          data-confirm="Randevu gerçekleşmedi (hayvan getirilmedi) olarak işaretlenecek. Bu randevuya sonra muayene notu girilemez. Emin misiniz?"
+                          data-confirm-button="Evet, tamamlanmadı">
+                        <button type="submit" class="btn btn-outline-warning rounded-pill"><i class="bi bi-person-x me-1"></i>Tamamlanmadı (gelmedi)</button>
+                    </form>
+                }
+
                 @if (Model.CanApprove)
                 {
                     <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-grid">
@@ -125,10 +155,6 @@
                 @if (Model.CanReject)
                 {
                     <a asp-action="Reject" asp-route-id="@a.Id" class="btn btn-outline-danger rounded-pill"><i class="bi bi-x-circle me-1"></i>Reddet</a>
-                }
-                @if (Model.CanComplete)
-                {
-                    <a asp-action="Complete" asp-route-id="@a.Id" class="btn btn-primary rounded-pill"><i class="bi bi-clipboard2-check me-1"></i>Muayeneyi tamamla</a>
                 }
                 @if (Model.CanEdit && area == "Member")
                 {
@@ -146,7 +172,7 @@
                         <button type="submit" class="btn btn-outline-danger rounded-pill"><i class="bi bi-trash me-1"></i>Kaydı sil</button>
                     </form>
                 }
-                @if (!Model.CanApprove && !Model.CanReject && !Model.CanComplete && !Model.CanEdit && !Model.CanCancel && !Model.CanDelete)
+                @if (!Model.CanApprove && !Model.CanReject && !Model.CanComplete && !Model.CanEdit && !Model.CanCancel && !Model.CanDelete && !(Model.CanMarkNotCompleted && area != "Member") && !(Model.CanCheckIn && area is "Secretary" or "Admin"))
                 {
                     <p class="text-body-secondary small mb-0">Bu randevu için yapılabilecek bir işlem yok.</p>
                 }

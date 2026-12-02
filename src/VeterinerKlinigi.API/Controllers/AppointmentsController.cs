@@ -103,6 +103,15 @@ public sealed class AppointmentsController : ApiControllerBase
     public async Task<ActionResult> Reject(int id, [FromBody] RejectAppointmentDto request, CancellationToken cancellationToken)
         => FromResult(await _appointmentService.RejectAsync(id, request.Reason, cancellationToken));
 
+    /// <summary>POST /api/appointments/5/not-completed — saati geçmiş, gerçekleşmemiş randevu (hekim veya Admin).</summary>
+    [HttpPost("{id:int}/not-completed")]
+    [Authorize(Policy = ApiPolicies.WriteAccess)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult> MarkNotCompleted(int id, CancellationToken cancellationToken)
+        => FromResult(await _appointmentService.MarkNotCompletedAsync(id, cancellationToken));
+
     /// <summary>POST /api/appointments/5/cancel — randevu sahibi veya Admin.</summary>
     [HttpPost("{id:int}/cancel")]
     [Authorize(Policy = ApiPolicies.WriteAccess)]

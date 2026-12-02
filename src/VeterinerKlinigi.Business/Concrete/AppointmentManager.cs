@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using VeterinerKlinigi.Business.Abstract;
@@ -11,6 +12,7 @@ using VeterinerKlinigi.Business.Rules;
 using VeterinerKlinigi.Business.Security;
 using VeterinerKlinigi.Data.Repositories;
 using VeterinerKlinigi.Entities;
+using VeterinerKlinigi.Entities.Constants;
 using VeterinerKlinigi.Entities.Enums;
 
 namespace VeterinerKlinigi.Business.Concrete;
@@ -112,7 +114,7 @@ public class AppointmentManager : ManagerBase, IAppointmentService
                     a.Id, a.PetId, a.Pet.Name, a.Pet.Species, a.OwnerId, a.Owner.FirstName + " " + a.Owner.LastName,
                     a.VeterinarianId, a.Veterinarian.FullName, a.ServiceId, a.Service.Name, a.Service.Clinic.Name,
                     a.AppointmentDate, a.Duration, a.Price, a.Status, a.OwnerNote, a.RejectionReason, a.CreatedAt,
-                    a.ExaminationNote != null),
+                    a.ExaminationNote != null, a.CheckedInAt),
                 OwnerEmail = a.Owner.Email,
                 OwnerPhone = a.Owner.PhoneNumber
             })
@@ -133,6 +135,9 @@ public class AppointmentManager : ManagerBase, IAppointmentService
         var isOwner = CurrentUser.UserId == a.OwnerId;
         var isAssignedVet = CurrentUser.IsVeterinarian && CurrentUser.VeterinarianId == a.VeterinarianId;
         var canDecide = CurrentUser.IsAdmin || isAssignedVet;
+        var isOpen = a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved;
+        var isDue = isOpen && a.AppointmentDate <= now;
+        var checkedIn = a.CheckedInAt is not null;
 
         var detail = new AppointmentDetailDto(
             a,
@@ -144,8 +149,12 @@ public class AppointmentManager : ManagerBase, IAppointmentService
             CanCancel: (CurrentUser.IsAdmin && a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
                 || (isOwner && a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved && a.AppointmentDate > now),
             CanEdit: (CurrentUser.IsAdmin || isOwner) && a.Status == AppointmentStatus.Pending && a.AppointmentDate > now,
-            CanComplete: isAssignedVet && a.Status == AppointmentStatus.Approved && a.AppointmentDate <= now && note is null,
-            CanDelete: CurrentUser.IsAdmin && a.Status is AppointmentStatus.Cancelled or AppointmentStatus.Rejected && note is null);
+            // Hekim muayene notunu, sekreterin "Geldi" olarak işaretlediği (hastası gelmiş) randevuya girer.
+            CanComplete: isAssignedVet && isOpen && checkedIn && note is null,
+            CanDelete: CurrentUser.IsAdmin && a.Status is AppointmentStatus.Cancelled or AppointmentStatus.Rejected && note is null,
+            CanMarkNotCompleted: canDecide && isDue && !checkedIn && note is null,
+            CanCheckIn: (CurrentUser.IsAdmin || CurrentUser.IsSecretary) && isOpen && !checkedIn
+                && DateOnly.FromDateTime(a.AppointmentDate) == DateOnly.FromDateTime(now));
 
         return ServiceResult<AppointmentDetailDto>.Success(detail);
     }
@@ -589,6 +598,120 @@ public class AppointmentManager : ManagerBase, IAppointmentService
         appointment.Status = AppointmentStatus.Cancelled;
         await UnitOfWork.SaveChangesAsync(cancellationToken);
         return ServiceResult.Success("Randevu iptal edildi.");
+    }
+
+    public async Task<ServiceResult> CheckInAsync(int id, CancellationToken cancellationToken = default)
+    {
+        if (!CurrentUser.IsAdmin && !CurrentUser.IsSecretary)
+        {
+            return ServiceResult.Forbidden("Hastanın geldiğini sadece sekreter veya yönetici işaretleyebilir.");
+        }
+
+        var appointment = await Appointments.Query().FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+        if (appointment is null)
+        {
+            return ServiceResult.NotFound("Randevu bulunamadı.");
+        }
+
+        if (appointment.Status is not (AppointmentStatus.Pending or AppointmentStatus.Approved))
+        {
+            return ServiceResult.Invalid($"Bu randevu için 'Geldi' işaretlenemez. Mevcut durum: {DisplayText.Status(appointment.Status)}.");
+        }
+
+        if (appointment.CheckedInAt is not null)
+        {
+            return ServiceResult.Invalid($"Hasta zaten {appointment.CheckedInAt:HH:mm} itibarıyla 'Geldi' olarak işaretlenmiş.");
+        }
+
+        if (DateOnly.FromDateTime(appointment.AppointmentDate) != Today)
+        {
+            return ServiceResult.Invalid("Sadece bugünkü randevular için 'Geldi' işaretlenebilir.");
+        }
+
+        appointment.CheckedInAt = Now;
+
+        // Hasta geldiyse randevu kesinleşmiştir: onay bekleyen randevu da onaylanmış sayılır.
+        if (appointment.Status == AppointmentStatus.Pending)
+        {
+            appointment.Status = AppointmentStatus.Approved;
+        }
+
+        await UnitOfWork.SaveChangesAsync(cancellationToken);
+        return ServiceResult.Success("Hasta 'Geldi' olarak işaretlendi. Veteriner muayeneyi tamamlayabilir.");
+    }
+
+    public async Task<int> ProcessNoShowsAsync(CancellationToken cancellationToken = default)
+    {
+        // Bitiş saati geçmiş, hâlâ Bekliyor/Onaylandı durumunda ve "Geldi" işaretlenmemiş randevular.
+        var now = Now;
+        var noShows = await Appointments.Query()
+            .Where(a => (a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Approved)
+                && a.CheckedInAt == null
+                && a.AppointmentDate.AddMinutes(a.Duration) <= now)
+            .ToListAsync(cancellationToken);
+
+        if (noShows.Count == 0)
+        {
+            return 0;
+        }
+
+        // Bildirim alacak yöneticiler (Admin rolündeki kullanıcılar).
+        var adminIds = await (
+                from userRole in Repo<IdentityUserRole<string>>().QueryNoTracking()
+                join role in Repo<IdentityRole>().QueryNoTracking() on userRole.RoleId equals role.Id
+                where role.Name == RoleNames.Admin
+                select userRole.UserId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var appointment in noShows)
+        {
+            appointment.Status = AppointmentStatus.NotCompleted;
+            var details = await LoadNotificationInfoAsync(appointment.Id, cancellationToken);
+            foreach (var notification in NoShowNotifications.ForAll(details, adminIds, now))
+            {
+                await Repo<Notification>().AddAsync(notification, cancellationToken);
+            }
+        }
+
+        await UnitOfWork.SaveChangesAsync(cancellationToken);
+        return noShows.Count;
+    }
+
+    private Task<NoShowNotifications.AppointmentInfo> LoadNotificationInfoAsync(int id, CancellationToken cancellationToken)
+        => Appointments.QueryNoTracking()
+            .Where(a => a.Id == id)
+            .Select(a => new NoShowNotifications.AppointmentInfo(
+                a.Id, a.OwnerId, a.Veterinarian.UserId, a.Pet.Name, a.Service.Name, a.Veterinarian.FullName, a.AppointmentDate))
+            .FirstAsync(cancellationToken);
+
+    public async Task<ServiceResult> MarkNotCompletedAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var appointment = await FindForDecisionAsync(id, cancellationToken);
+        if (appointment is null)
+        {
+            return ServiceResult.NotFound("Randevu bulunamadı.");
+        }
+
+        if (appointment.Status is not (AppointmentStatus.Pending or AppointmentStatus.Approved))
+        {
+            return ServiceResult.Invalid($"Sadece 'Bekliyor' veya 'Onaylandı' durumundaki randevular 'Tamamlanmadı' olarak işaretlenebilir. Mevcut durum: {DisplayText.Status(appointment.Status)}.");
+        }
+
+        if (appointment.AppointmentDate > Now)
+        {
+            return ServiceResult.Invalid("Randevu saati gelmeden 'Tamamlanmadı' olarak işaretlenemez. Randevu iptal edilecekse sahibi veya admin iptal edebilir.");
+        }
+
+        if (appointment.CheckedInAt is not null)
+        {
+            return ServiceResult.Invalid("Hasta 'Geldi' olarak işaretlenmiş; bu randevu muayene notuyla tamamlanmalıdır.");
+        }
+
+        appointment.Status = AppointmentStatus.NotCompleted;
+        var details = await LoadNotificationInfoAsync(appointment.Id, cancellationToken);
+        await Repo<Notification>().AddAsync(NoShowNotifications.ForOwner(details, Now), cancellationToken);
+        await UnitOfWork.SaveChangesAsync(cancellationToken);
+        return ServiceResult.Success("Randevu 'Tamamlanmadı' olarak işaretlendi. Hayvan sahibine bildirim gönderildi.");
     }
 
     public async Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken = default)

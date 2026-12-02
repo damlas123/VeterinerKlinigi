@@ -43,6 +43,16 @@ public class AppointmentsController : AdminController
     public async Task<IActionResult> Approve(int id, CancellationToken cancellationToken)
         => AfterAction(await _appointmentService.ApproveAsync(id, cancellationToken), id);
 
+    // POST: /Admin/Appointments/CheckIn/5 — hasta geldi (sekreter yokken yönetici de işaretleyebilir)
+    [HttpPost]
+    public async Task<IActionResult> CheckIn(int id, CancellationToken cancellationToken)
+        => AfterAction(await _appointmentService.CheckInAsync(id, cancellationToken), id);
+
+    // POST: /Admin/Appointments/NotCompleted/5 — saati geçmiş, gerçekleşmemiş randevu
+    [HttpPost]
+    public async Task<IActionResult> NotCompleted(int id, CancellationToken cancellationToken)
+        => AfterAction(await _appointmentService.MarkNotCompletedAsync(id, cancellationToken), id);
+
     [HttpGet]
     public async Task<IActionResult> Reject(int id, CancellationToken cancellationToken)
     {

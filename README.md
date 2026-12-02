@@ -122,6 +122,7 @@ Veritabanı ilk çalıştırmada otomatik oluşturulur. Elle migration uygulamak
 | Admin | `b241210351@sakarya.edu.tr` | `sau` |
 | Veteriner | `ayse.yilmaz@pativet.test` · `mehmet.demir@pativet.test` · `zeynep.kaya@pativet.test` · `can.ozturk@pativet.test` | `Demo123!` |
 | Üye | `uye@pativet.test` (Pamuk, Karabaş) · `uye2@pativet.test` (Maviş, Tarçın) | `Demo123!` |
+| Sekreter | `sekreter@pativet.test` | `Demo123!` |
 
 > Admin parolası ödev gereği `sau`'dur; kayıt formundaki parola kuralları (en az 8 karakter, büyük/küçük harf, rakam) yalnızca yeni kayıtlar için geçerlidir.
 
@@ -131,7 +132,8 @@ Veritabanı ilk çalıştırmada otomatik oluşturulur. Elle migration uygulamak
 |---|---|
 | **Ziyaretçi** | Ana sayfa, hizmetler, veteriner listesi/detayı, hakkında, iletişim, kayıt ol, giriş |
 | **Üye** | Dashboard (yaklaşan randevu, aşı hatırlatma), evcil hayvan CRUD (fotoğraf yükleme), randevu sihirbazı (uygun saatler canlı gelir), randevu düzenleme/iptal, aşı takvimi, sağlık geçmişi |
-| **Veteriner** | Dashboard (bugünkü program, 7 günlük grafik), randevu onay/ret, muayene notu girip randevuyu tamamlama, hastalar, aşı kaydı ekle/düzenle/sil, haftalık müsaitlik saatleri |
+| **Veteriner** | Dashboard (bugünkü program, 7 günlük grafik), randevu onay/ret, hastası gelen randevuya muayene notu girip tamamlama, gelmeyen randevuyu "Tamamlanmadı" işaretleme, hastalar, aşı kaydı ekle/düzenle/sil, haftalık müsaitlik saatleri |
+| **Sekreter** | Bugünün randevu defteri (istatistik kartları), gelen hastayı **"Geldi"** işaretleme, tüm randevuları görüntüleme (filtreli) |
 | **Admin** | Dashboard (istatistik kartları + grafikler), klinik/hizmet/veteriner CRUD, veteriner müsaitlikleri, kullanıcılar (kilitle/aç), tüm hayvanlar ve randevular (filtreli), ciro raporu |
 
 **Sahiplik kontrolü:** Bir üye başka üyenin hayvanını/randevusunu, bir veteriner başkasının hastasını URL'deki id'yi değiştirerek göremez.
@@ -149,7 +151,9 @@ Bütün sorgular `AccessScopes` filtrelerinden geçer; erişimi olmayan kayıt i
 | **Çakışma** | Aynı hekimin `Bekliyor`/`Onaylandı` randevularıyla **zaman aralığı** kesişemez: `yeniBaşlangıç < mevcutBitiş && mevcutBaşlangıç < yeniBitiş`. Örn. 10:00–10:30 varken 10:15 reddedilir, 10:30 kabul edilir. |
 | Hayvan çakışması | Aynı hayvanın aynı saatte iki randevusu olamaz. |
 | Eşzamanlılık | Kontrol + kayıt **Serializable** transaction içinde yapılır; iki kişi aynı anda aynı saate basarsa biri reddedilir. |
-| Durum akışı | `Bekliyor → Onaylandı / Reddedildi (gerekçe zorunlu) / İptal`, `Onaylandı → Tamamlandı (muayene notuyla) / İptal`. Saati geçmiş randevu iptal edilemez. |
+| Durum akışı | `Bekliyor → Onaylandı / Reddedildi (gerekçe zorunlu) / İptal`, `Onaylandı → Tamamlandı (muayene notuyla) / Tamamlanmadı / İptal`. Saati geçmiş randevu iptal edilemez. |
+| Geldi / tamamlama | Hasta gelince sekreter (veya admin) **"Geldi"** işaretler (sadece bugünkü randevular; bekleyen randevu onaylanmış olur). Veteriner muayene notunu **sadece "Geldi" işaretli** randevuya girer ve randevu *Tamamlandı* olur. |
+| Gelmeyen hasta | Bitiş saati geçtiği halde "Geldi" işaretlenmeyen randevu, arka plan görevi (5 dakikada bir) tarafından **Tamamlanmadı** yapılır; hayvan sahibine, hekime ve yöneticilere **site içi bildirim** (üst menüdeki zil) gönderilir. Hekim/admin bunu elle de işaretleyebilir. |
 
 ## REST API
 
@@ -167,7 +171,7 @@ Tüm uçlar JSON döner; hatalar **ProblemDetails** biçimindedir (`400` doğrul
 | GET | `/api/appointments/{id}` | Giriş | Randevu detayı |
 | GET | `/api/appointments/available-slots?serviceId=&date=&veterinarianId=` | Giriş | Uygun saatler |
 | POST | `/api/appointments` | JWT (Üye/Admin) | Randevu oluştur → `201 Created` |
-| POST | `/api/appointments/{id}/approve` · `/reject` · `/cancel` | JWT | Durum değişiklikleri |
+| POST | `/api/appointments/{id}/approve` · `/reject` · `/cancel` · `/not-completed` | JWT | Durum değişiklikleri |
 | GET | `/api/reports/revenue?from=&to=&clinicId=` | Admin | **LINQ ile hizmet bazında ciro raporu** |
 | GET | `/api/reports/dashboard` | Admin | Dashboard grafik verileri |
 | GET | `/api/system/status` | Herkes | Uygulama ve veritabanı durumu |

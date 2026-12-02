@@ -27,12 +27,12 @@
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">
                             <label asp-for="StartTime" class="form-label"></label>
-                            <input asp-for="StartTime" class="form-control" step="900" />
+                            <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" class="form-control" step="900" />
                             <span asp-validation-for="StartTime" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-6">
                             <label asp-for="EndTime" class="form-label"></label>
-                            <input asp-for="EndTime" class="form-control" step="900" />
+                            <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" class="form-control" step="900" />
                             <span asp-validation-for="EndTime" class="text-danger small"></span>
                         </div>
                     </div>

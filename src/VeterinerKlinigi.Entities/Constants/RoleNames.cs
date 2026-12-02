@@ -16,6 +16,11 @@ public static class RoleNames
     /// <summary>Üye (hayvan sahibi): evcil hayvanlar, randevular, aşı takvimi.</summary>
     public const string Member = "Uye";
 
+    /// <summary>Sekreter: günün randevularını görür, gelen hastayı "Geldi" olarak işaretler.</summary>
+    public const string Secretary = "Sekreter";
+
+    public const string AdminOrSecretary = Admin + "," + Secretary;
+
     /// <summary>[Authorize(Roles = ...)] içinde "Admin veya Veteriner" demek için.</summary>
     public const string AdminOrVeterinarian = Admin + "," + Veterinarian;
 
@@ -23,5 +28,5 @@ public static class RoleNames
     public const string AdminOrMember = Admin + "," + Member;
 
     /// <summary>Tüm roller (seed sırasında oluşturulur).</summary>
-    public static readonly string[] All = [Admin, Veterinarian, Member];
+    public static readonly string[] All = [Admin, Veterinarian, Member, Secretary];
 }

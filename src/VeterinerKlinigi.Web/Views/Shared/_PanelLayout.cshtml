@@ -7,6 +7,7 @@
     {
         "Admin" => ("Yönetim Paneli", "bi-shield-lock"),
         "Veterinarian" => ("Veteriner Paneli", "bi-heart-pulse"),
+        "Secretary" => ("Sekreter Paneli", "bi-person-workspace"),
         _ => ("Üye Paneli", "bi-house-heart")
     };
 }
@@ -38,6 +39,12 @@
                     <a class="nav-link" asp-area="Veterinarian" asp-controller="Vaccinations" asp-action="Index"><i class="bi bi-capsule"></i>Aşı kayıtları</a>
                     <a class="nav-link" asp-area="Veterinarian" asp-controller="Availability" asp-action="Index"><i class="bi bi-clock"></i>Müsaitlik saatlerim</a>
                 }
+                else if (area == "Secretary")
+                {
+                    <a class="nav-link" asp-area="Secretary" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-calendar-day"></i>Bugünün randevuları</a>
+                    <a class="nav-link" asp-area="Secretary" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar2-week"></i>Tüm randevular</a>
+                    <a class="nav-link" asp-area="Secretary" asp-controller="Pets" asp-action="Index"><i class="bi bi-heart"></i>Hastalar</a>
+                }
                 else
                 {
                     <a class="nav-link" asp-area="Member" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Dashboard</a>
@@ -47,6 +54,7 @@
                     <a class="nav-link" asp-area="Member" asp-controller="Vaccinations" asp-action="Index"><i class="bi bi-capsule"></i>Aşı takvimi</a>
                 }
                 <hr class="d-none d-md-block my-2" />
+                <a class="nav-link" asp-area="" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i>Bildirimler</a>
                 <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-person"></i>Profilim</a>
                 <a class="nav-link" asp-area="" asp-controller="Account" asp-action="ApiToken"><i class="bi bi-robot"></i>API / MCP</a>
             </nav>

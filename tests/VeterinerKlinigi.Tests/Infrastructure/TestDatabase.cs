@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Business.Abstractions;
@@ -44,6 +45,8 @@ public sealed class TestDatabase : IDisposable
     public string Member2Id { get; } = "user-member-2";
     public string VetUserId { get; } = "user-vet-1";
     public string Vet2UserId { get; } = "user-vet-2";
+    public string AdminUserId { get; } = "user-admin";
+    public string SecretaryUserId { get; } = "user-secretary";
 
     public int ClinicId { get; private set; }
     public int ExamServiceId { get; private set; }
@@ -65,6 +68,7 @@ public sealed class TestDatabase : IDisposable
     public ICurrentUserService Vet => new TestCurrentUser(VetUserId, VetId, RoleNames.Veterinarian);
     public ICurrentUserService Vet2 => new TestCurrentUser(Vet2UserId, Vet2Id, RoleNames.Veterinarian);
     public static ICurrentUserService Admin => new TestCurrentUser("user-admin", null, RoleNames.Admin);
+    public ICurrentUserService Secretary => new TestCurrentUser(SecretaryUserId, null, RoleNames.Secretary);
 
     private void Seed(AppDbContext context)
     {
@@ -79,7 +83,16 @@ public sealed class TestDatabase : IDisposable
             CreatedAt = created
         };
 
-        context.Users.AddRange(User(Member1Id, "Elif"), User(Member2Id, "Burak"), User(VetUserId, "Ayşe"), User(Vet2UserId, "Mehmet"));
+        context.Users.AddRange(User(Member1Id, "Elif"), User(Member2Id, "Burak"), User(VetUserId, "Ayşe"), User(Vet2UserId, "Mehmet"),
+            User(AdminUserId, "Sistem"), User(SecretaryUserId, "Selin"));
+
+        // Roller (gelmeyen randevu bildirimleri Admin rolündeki kullanıcılara gider).
+        var adminRole = new IdentityRole(RoleNames.Admin) { Id = "role-admin" };
+        var secretaryRole = new IdentityRole(RoleNames.Secretary) { Id = "role-secretary" };
+        context.Roles.AddRange(adminRole, secretaryRole);
+        context.UserRoles.AddRange(
+            new IdentityUserRole<string> { UserId = AdminUserId, RoleId = adminRole.Id },
+            new IdentityUserRole<string> { UserId = SecretaryUserId, RoleId = secretaryRole.Id });
 
         var clinic = new Clinic
         {

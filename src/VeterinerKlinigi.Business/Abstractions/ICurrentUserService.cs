@@ -25,4 +25,6 @@ public interface ICurrentUserService
     bool IsVeterinarian => IsInRole(RoleNames.Veterinarian);
 
     bool IsMember => IsInRole(RoleNames.Member);
+
+    bool IsSecretary => IsInRole(RoleNames.Secretary);
 }

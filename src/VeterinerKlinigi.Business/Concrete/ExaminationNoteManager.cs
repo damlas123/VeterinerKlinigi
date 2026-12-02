@@ -74,14 +74,18 @@ public class ExaminationNoteManager : ManagerBase, IExaminationNoteService
             return ServiceResult<int>.NotFound("Randevu bulunamadı.");
         }
 
-        if (appointment.Status != AppointmentStatus.Approved)
+        // Saati gelmiş "Bekliyor" randevu da tamamlanabilir: hekim muayeneyi yaptıysa notu girmesi
+        // aynı zamanda randevuyu onaylamış olması demektir. (Saati geçen bekleyen randevu onaylanamadığı için
+        // bu izin olmadan böyle randevular hiç tamamlanamıyordu.)
+        if (appointment.Status is not (AppointmentStatus.Approved or AppointmentStatus.Pending))
         {
-            return ServiceResult<int>.Invalid($"Sadece onaylanmış randevular tamamlanabilir. Mevcut durum: {DisplayText.Status(appointment.Status)}.");
+            return ServiceResult<int>.Invalid($"Sadece onaylanmış veya onay bekleyen randevular tamamlanabilir. Mevcut durum: {DisplayText.Status(appointment.Status)}.");
         }
 
-        if (appointment.AppointmentDate > Now)
+        // Muayene notu sadece hastası gelmiş randevuya girilir (sekreter "Geldi" olarak işaretler).
+        if (appointment.CheckedInAt is null)
         {
-            return ServiceResult<int>.Invalid("Randevu saati gelmeden muayene notu girilemez.");
+            return ServiceResult<int>.Invalid("Hasta henüz 'Geldi' olarak işaretlenmedi. Sekreter hastanın geldiğini işaretledikten sonra muayene notu girilebilir.");
         }
 
         if (appointment.ExaminationNote is not null)

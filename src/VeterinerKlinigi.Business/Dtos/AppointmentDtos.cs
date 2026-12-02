@@ -25,7 +25,8 @@ public record AppointmentDto(
     string? OwnerNote,
     string? RejectionReason,
     DateTime CreatedAt,
-    bool HasExaminationNote)
+    bool HasExaminationNote,
+    DateTime? CheckedInAt)
 {
     /// <summary>Bitiş saati = başlangıç + süre.</summary>
     public DateTime EndDate => AppointmentDate.AddMinutes(Duration);
@@ -45,7 +46,9 @@ public record AppointmentDetailDto(
     bool CanCancel,
     bool CanEdit,
     bool CanComplete,
-    bool CanDelete);
+    bool CanDelete,
+    bool CanMarkNotCompleted,
+    bool CanCheckIn);
 
 /// <summary>Randevu listesini filtrelemek için.</summary>
 public class AppointmentFilter

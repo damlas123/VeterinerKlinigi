@@ -29,6 +29,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Vaccination> Vaccinations => Set<Vaccination>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<ExaminationNote> ExaminationNotes => Set<ExaminationNote>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

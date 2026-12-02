@@ -395,6 +395,11 @@ h1, h2, h3, h4, h5, h6 {
 .pv-status-rejected { background-color: #fdeaea; color: #b4383a; }
 .pv-status-completed { background-color: var(--pv-sky); color: var(--pv-sky-text); }
 .pv-status-cancelled { background-color: #eef0f1; color: #5f6b70; }
+.pv-status-notcompleted { background-color: #fbf1dc; color: #8a6414; }
+
+/* Bildirimler */
+.pv-bell { padding-inline: 0.6rem !important; }
+.pv-notification-unread { border-left: 4px solid var(--pv-primary); }
 
 /* ---------------------------------------------------------------------
    Avatarlar ve evcil hayvan fotoğrafları

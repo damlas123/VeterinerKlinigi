@@ -20,6 +20,11 @@ public class PanelController : AppController
             return RedirectToAction("Index", "Dashboard", new { area = "Veterinarian" });
         }
 
+        if (User.IsInRole(RoleNames.Secretary))
+        {
+            return RedirectToAction("Index", "Dashboard", new { area = "Secretary" });
+        }
+
         if (User.IsInRole(RoleNames.Member))
         {
             return RedirectToAction("Index", "Dashboard", new { area = "Member" });

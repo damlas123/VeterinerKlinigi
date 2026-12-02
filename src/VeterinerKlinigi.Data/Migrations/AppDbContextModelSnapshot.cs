@@ -246,6 +246,10 @@ namespace VeterinerKlinigi.Data.Migrations
                         .HasPrecision(0)
                         .HasColumnType("datetime2(0)");
 
+                    b.Property<DateTime?>("CheckedInAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasPrecision(0)
                         .HasColumnType("datetime2(0)");
@@ -393,6 +397,46 @@ namespace VeterinerKlinigi.Data.Migrations
                     b.HasIndex("VeterinarianId");
 
                     b.ToTable("ExaminationNotes", (string)null);
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Entities.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "IsRead");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("VeterinerKlinigi.Entities.Pet", b =>
@@ -732,6 +776,17 @@ namespace VeterinerKlinigi.Data.Migrations
                     b.Navigation("Appointment");
 
                     b.Navigation("Veterinarian");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Entities.Notification", b =>
+                {
+                    b.HasOne("VeterinerKlinigi.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("VeterinerKlinigi.Entities.Pet", b =>

@@ -35,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped<IExaminationNoteService, ExaminationNoteManager>();
         services.AddScoped<IUserAdminService, UserAdminManager>();
         services.AddScoped<IReportService, ReportManager>();
+        services.AddScoped<INotificationService, NotificationManager>();
 
         return services;
     }

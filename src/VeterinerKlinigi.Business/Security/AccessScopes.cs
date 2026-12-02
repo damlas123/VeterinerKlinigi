@@ -18,7 +18,8 @@ public static class AccessScopes
     /// <summary>Kullanıcının GÖREBİLECEĞİ evcil hayvanlar.</summary>
     public static IQueryable<Pet> VisibleTo(this IQueryable<Pet> pets, ICurrentUserService user)
     {
-        if (user.IsAdmin)
+        // Sekreter hasta kayıtlarını salt okunur görür (düzenleme ManageableBy ile engellenir).
+        if (user.IsAdmin || user.IsSecretary)
         {
             return pets;
         }
@@ -55,7 +56,8 @@ public static class AccessScopes
     /// <summary>Kullanıcının görebileceği randevular.</summary>
     public static IQueryable<Appointment> VisibleTo(this IQueryable<Appointment> appointments, ICurrentUserService user)
     {
-        if (user.IsAdmin)
+        // Sekreter kliniğin randevu defterini yönetir: tüm randevuları görür (değiştiremez, sadece "Geldi" işaretler).
+        if (user.IsAdmin || user.IsSecretary)
         {
             return appointments;
         }
@@ -76,7 +78,7 @@ public static class AccessScopes
     /// <summary>Kullanıcının görebileceği aşı kayıtları (görebildiği hayvanlarınkiler).</summary>
     public static IQueryable<Vaccination> VisibleTo(this IQueryable<Vaccination> vaccinations, ICurrentUserService user)
     {
-        if (user.IsAdmin)
+        if (user.IsAdmin || user.IsSecretary)
         {
             return vaccinations;
         }

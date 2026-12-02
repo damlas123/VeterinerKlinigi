@@ -41,6 +41,9 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddScoped<IPetPhotoStorage, PetPhotoStorage>();
 
+// Arka plan görevi: saati geçtiği halde "Geldi" işaretlenmeyen randevuları "Tamamlanmadı" yapar, bildirim oluşturur.
+builder.Services.AddHostedService<NoShowBackgroundService>();
+
 // [NotInPast] / [NotInFuture] tarih kurallarının istemci tarafı (jQuery Validation) karşılığı.
 builder.Services.AddSingleton<Microsoft.AspNetCore.Mvc.DataAnnotations.IValidationAttributeAdapterProvider, DateValidationAdapterProvider>();
 

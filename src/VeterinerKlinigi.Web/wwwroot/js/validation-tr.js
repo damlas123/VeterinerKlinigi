@@ -61,3 +61,28 @@ if ($.validator && $.validator.unobtrusive) {
     $.validator.unobtrusive.adapters.addBool("notinpast");
     $.validator.unobtrusive.adapters.addBool("notinfuture");
 }
+
+// Saat alanları (step="900" = 15 dakikalık aralık): jQuery Validate "step" kuralını yalnızca sayılar için
+// uygular; "09:00" değerini sayıya çeviremediği için her saati hatalı sayıyor ve
+// "Değer 900 ve katları olmalıdır." diyerek müsaitlik / klinik saati formlarının kaydedilmesini engelliyordu.
+// Saat alanlarında değer gece yarısından itibaren saniyeye çevrilip adımın katı olup olmadığına bakılır.
+if ($.validator) {
+    var pvOriginalStep = $.validator.methods.step;
+    $.validator.methods.step = function (value, element, param) {
+        if (element.type === "time" || /^\d{1,2}:\d{2}(:\d{2})?$/.test(value)) {
+            if (this.optional(element)) {
+                return true;
+            }
+            var parts = String(value).split(":");
+            var seconds = (parseInt(parts[0], 10) || 0) * 3600 + (parseInt(parts[1], 10) || 0) * 60 + (parseInt(parts[2], 10) || 0);
+            return seconds % Number(param) === 0;
+        }
+        return pvOriginalStep.call(this, value, element, param);
+    };
+    $.validator.messages.step = function (param, element) {
+        if (element && (element.type === "time" || /^\d{1,2}:\d{2}/.test(element.value))) {
+            return "Saat " + (Number(param) / 60) + " dakikalık aralıklarla seçilmelidir (ör. 09:00, 09:15).";
+        }
+        return $.validator.format("Değer {0} ve katları olmalıdır.", param);
+    };
+}

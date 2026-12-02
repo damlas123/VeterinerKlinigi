@@ -13,7 +13,7 @@ namespace VeterinerKlinigi.Tests;
 /// <summary>
 /// Ödev şartı: "Tamamlanan her randevu için hekim bir muayene notu girebilecektir."
 /// Muayene notu girildiğinde randevu "Tamamlandı" olur; notu sadece randevunun hekimi,
-/// sadece onaylanmış ve saati gelmiş randevuya, bir kez girebilir.
+/// sekreterin "Geldi" olarak işaretlediği (hastası gelmiş) açık randevuya, bir kez girebilir.
 /// </summary>
 public sealed class ExaminationNoteTests : IDisposable
 {
@@ -35,9 +35,9 @@ public sealed class ExaminationNoteTests : IDisposable
 
     /// <summary>
     /// Testin ihtiyacı olan durumda bir randevuyu doğrudan veritabanına ekler.
-    /// "Şimdi" 1 Aralık 2026 08:00; varsayılan randevu bir gün önce (geçmişte) ve onaylanmış.
+    /// "Şimdi" 1 Aralık 2026 08:00; varsayılan randevu bir gün önce (geçmişte), hasta gelmiş ("Geldi" işaretli).
     /// </summary>
-    private int AddAppointment(AppointmentStatus status, DateTime? date = null)
+    private int AddAppointment(AppointmentStatus status, DateTime? date = null, bool checkedIn = true)
     {
         using var context = _db.CreateContext();
         var appointment = new Appointment
@@ -50,7 +50,8 @@ public sealed class ExaminationNoteTests : IDisposable
             Duration = 30,
             Price = 750m,
             Status = status,
-            CreatedAt = new DateTime(2026, 11, 25, 9, 0, 0)
+            CreatedAt = new DateTime(2026, 11, 25, 9, 0, 0),
+            CheckedInAt = checkedIn ? (date ?? new DateTime(2026, 11, 30, 10, 0, 0)).AddMinutes(-5) : null
         };
         context.Appointments.Add(appointment);
         context.SaveChanges();
@@ -104,11 +105,24 @@ public sealed class ExaminationNoteTests : IDisposable
         Assert.Equal(ErrorType.Forbidden, (await NotesFor(TestDatabase.Admin).CompleteAppointmentAsync(appointmentId, Note())).ErrorType);
     }
 
+    [Fact]
+    public async Task Complete_CheckedInPendingAppointment_IsAllowed()
+    {
+        // Hasta geldiyse ("Geldi"), onay bekleyen randevu da muayene notuyla tamamlanabilir.
+        var appointmentId = AddAppointment(AppointmentStatus.Pending);
+
+        var result = await NotesFor(_db.Vet).CompleteAppointmentAsync(appointmentId, Note());
+
+        Assert.True(result.IsSuccess, result.Message);
+        await using var context = _db.CreateContext();
+        Assert.Equal(AppointmentStatus.Completed, (await context.Appointments.SingleAsync(a => a.Id == appointmentId)).Status);
+    }
+
     [Theory]
-    [InlineData(AppointmentStatus.Pending)]
     [InlineData(AppointmentStatus.Rejected)]
     [InlineData(AppointmentStatus.Cancelled)]
-    public async Task Complete_NotApprovedAppointment_IsInvalid(AppointmentStatus status)
+    [InlineData(AppointmentStatus.NotCompleted)]
+    public async Task Complete_ClosedAppointment_IsInvalid(AppointmentStatus status)
     {
         var appointmentId = AddAppointment(status);
 
@@ -118,13 +132,16 @@ public sealed class ExaminationNoteTests : IDisposable
     }
 
     [Fact]
-    public async Task Complete_BeforeAppointmentTime_IsInvalid()
+    public async Task Complete_PatientNotCheckedIn_IsInvalid()
     {
-        var appointmentId = AddAppointment(AppointmentStatus.Approved, TestDatabase.Tomorrow.ToDateTime(new TimeOnly(10, 0)));
+        // Sekreter "Geldi" işaretlemeden muayene notu girilemez.
+        var appointmentId = AddAppointment(AppointmentStatus.Approved, checkedIn: false);
 
         var result = await NotesFor(_db.Vet).CompleteAppointmentAsync(appointmentId, Note());
 
         Assert.Equal(ErrorType.Validation, result.ErrorType);
+        await using var context = _db.CreateContext();
+        Assert.Empty(context.ExaminationNotes);
     }
 
     [Fact]

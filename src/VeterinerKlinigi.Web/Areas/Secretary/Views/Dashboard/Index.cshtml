@@ -1,0 +1,34 @@
+@model List<AppointmentDto>
+@{
+    ViewData["Title"] = "Sekreter Paneli";
+    var open = Model.Where(a => a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved).ToList();
+    var waiting = open.Count(a => a.CheckedInAt is null);
+    var arrived = Model.Count(a => a.CheckedInAt is not null);
+    var noShow = Model.Count(a => a.Status == AppointmentStatus.NotCompleted);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Bugünün randevuları</h1>
+        <p class="text-body-secondary mb-0">@DateTime.Today.ToString("dd MMMM yyyy dddd") · Gelen hastayı <strong>Geldi</strong> olarak işaretleyin; veteriner muayeneyi ancak bundan sonra tamamlayabilir.</p>
+    </div>
+    <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-primary rounded-pill"><i class="bi bi-calendar2-week me-1"></i>Tüm randevular</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bugünkü randevu", Model.Count.ToString(), "bi-calendar-day", "pv-icon-green")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Gelmesi beklenen", waiting.ToString(), "bi-hourglass-split", "pv-icon-peach")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Gelen hasta", arrived.ToString(), "bi-person-check", "pv-icon-sky")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Tamamlanmadı", noShow.ToString(), "bi-person-x", "pv-icon-lavender")' /></div>
+</div>
+
+<div class="card pv-card">
+    <div class="card-body">
+        @{ ViewData["ShowOwner"] = true; ViewData["ShowVet"] = true; }
+        <partial name="_AppointmentTable" model="Model" view-data="ViewData" />
+        <p class="small text-body-secondary mt-3 mb-0">
+            <i class="bi bi-info-circle me-1"></i>Bitiş saati geçtiği halde "Geldi" işaretlenmeyen randevular otomatik olarak
+            <strong>Tamamlanmadı</strong> olur; hayvan sahibine, hekime ve yöneticiye bildirim gönderilir.
+        </p>
+    </div>
+</div>

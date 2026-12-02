@@ -46,6 +46,20 @@ public class AppointmentsController : VeterinarianAreaController
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    // POST: /Veterinarian/Appointments/NotCompleted/5 — hayvan getirilmedi, muayene yapılmadı
+    [HttpPost]
+    public async Task<IActionResult> NotCompleted(int id, CancellationToken cancellationToken)
+    {
+        var result = await _appointmentService.MarkNotCompletedAsync(id, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return HandleFailure(result, nameof(Details), new { id });
+        }
+
+        ShowSuccess(result.Message);
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Reject(int id, CancellationToken cancellationToken)
     {
@@ -101,7 +115,7 @@ public class AppointmentsController : VeterinarianAreaController
 
         if (!result.Data!.CanComplete)
         {
-            ShowError("Bu randevu için muayene notu girilemez (randevu onaylanmış ve saati gelmiş olmalıdır).");
+            ShowError("Bu randevu için muayene notu girilemez. Hastanın sekreter tarafından 'Geldi' olarak işaretlenmiş olması gerekir.");
             return RedirectToAction(nameof(Details), new { id });
         }
 

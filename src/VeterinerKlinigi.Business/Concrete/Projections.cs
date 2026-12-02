@@ -45,7 +45,7 @@ internal static class Projections
         a.Id, a.PetId, a.Pet.Name, a.Pet.Species, a.OwnerId, a.Owner.FirstName + " " + a.Owner.LastName,
         a.VeterinarianId, a.Veterinarian.FullName, a.ServiceId, a.Service.Name, a.Service.Clinic.Name,
         a.AppointmentDate, a.Duration, a.Price, a.Status, a.OwnerNote, a.RejectionReason, a.CreatedAt,
-        a.ExaminationNote != null);
+        a.ExaminationNote != null, a.CheckedInAt);
 
     public static readonly Expression<Func<ExaminationNote, ExaminationNoteDto>> ExaminationNote = n => new ExaminationNoteDto(
         n.Id, n.AppointmentId, n.VeterinarianId, n.Veterinarian.FullName,

@@ -35,6 +35,25 @@ public interface IAppointmentService
 
     Task<ServiceResult> CancelAsync(int id, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Saati geçmiş ama gerçekleşmemiş (hayvan getirilmemiş) randevuyu "Tamamlanmadı" olarak işaretler.
+    /// Randevunun hekimi veya Admin yapabilir.
+    /// </summary>
+    Task<ServiceResult> MarkNotCompletedAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Hasta kliniğe geldi (sekreter veya Admin işaretler). Sadece bugünkü, açık (Bekliyor/Onaylandı) randevular.
+    /// Bekleyen randevu bu işlemle onaylanmış olur. Veteriner muayene notunu ancak bundan sonra girebilir.
+    /// </summary>
+    Task<ServiceResult> CheckInAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Bitiş saati geçtiği halde "Geldi" işaretlenmemiş randevuları "Tamamlanmadı" yapar; hayvan sahibine,
+    /// hekime ve yöneticilere site içi bildirim oluşturur. Arka plan görevi tarafından düzenli çağrılır.
+    /// </summary>
+    /// <returns>İşaretlenen randevu sayısı.</returns>
+    Task<int> ProcessNoShowsAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Admin: sadece iptal edilmiş veya reddedilmiş (muayene notu olmayan) randevular silinebilir.</summary>
     Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken = default);
 }

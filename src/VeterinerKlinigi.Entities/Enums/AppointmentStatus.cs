@@ -26,5 +26,12 @@ public enum AppointmentStatus
 
     /// <summary>Hayvan sahibi veya Admin iptal etti. Saat tekrar boşa çıkar.</summary>
     [Display(Name = "İptal Edildi")]
-    Cancelled = 4
+    Cancelled = 4,
+
+    /// <summary>
+    /// Randevu saati geçti ama muayene yapılmadı (hayvan getirilmedi). Veteriner veya Admin işaretler.
+    /// Ciroya eklenmez; muayene notu girilemez.
+    /// </summary>
+    [Display(Name = "Tamamlanmadı")]
+    NotCompleted = 5
 }
