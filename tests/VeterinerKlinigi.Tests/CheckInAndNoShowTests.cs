@@ -249,6 +249,64 @@ public sealed class CheckInAndNoShowTests : IDisposable
         Assert.Equal(0, await NotificationsFor(_db.Member1).GetUnreadCountAsync());
     }
 
+    // ---------------------------------------------------------------
+    // "Tamamlanmadı" kaydını düzeltme (hasta geç geldi / yanlışlıkla kapandı)
+    // ---------------------------------------------------------------
+
+    [Fact]
+    public async Task Reopen_NotCompleted_BecomesApprovedAndCheckedIn_ThenVetCanComplete()
+    {
+        var id = AddAppointment(new DateTime(2026, 12, 1, 7, 0, 0));
+        await AppointmentsFor(TestDatabase.Admin).ProcessNoShowsAsync();
+        Assert.True((await AppointmentsFor(_db.Vet).GetDetailAsync(id)).Data!.CanReopen);
+
+        var result = await AppointmentsFor(_db.Secretary).ReopenNotCompletedAsync(id);
+
+        Assert.True(result.IsSuccess, result.Message);
+        var appointment = await Load(id);
+        Assert.Equal(AppointmentStatus.Approved, appointment.Status);
+        Assert.NotNull(appointment.CheckedInAt);
+        Assert.True((await AppointmentsFor(_db.Vet).GetDetailAsync(id)).Data!.CanComplete);
+
+        // Düzeltilen randevu, arka plan görevi tekrar çalışınca yeniden "Tamamlanmadı" olmaz (hasta geldi).
+        Assert.Equal(0, await AppointmentsFor(TestDatabase.Admin).ProcessNoShowsAsync());
+
+        // Hayvan sahibine düzeltme bildirimi gider.
+        await using var context = _db.CreateContext();
+        Assert.Contains(await context.Notifications.Where(n => n.UserId == _db.Member1Id).Select(n => n.Title).ToListAsync(),
+            t => t == "Randevu kaydınız düzeltildi");
+    }
+
+    [Fact]
+    public async Task Reopen_ByOtherVetOrOwner_IsNotAllowed()
+    {
+        var id = AddAppointment(new DateTime(2026, 12, 1, 7, 0, 0), AppointmentStatus.NotCompleted);
+
+        Assert.Equal(ErrorType.NotFound, (await AppointmentsFor(_db.Vet2).ReopenNotCompletedAsync(id)).ErrorType);
+        Assert.Equal(ErrorType.NotFound, (await AppointmentsFor(_db.Member1).ReopenNotCompletedAsync(id)).ErrorType);
+        Assert.False((await AppointmentsFor(_db.Member1).GetDetailAsync(id)).Data!.CanReopen);
+        Assert.True((await AppointmentsFor(_db.Vet).ReopenNotCompletedAsync(id)).IsSuccess);
+    }
+
+    [Fact]
+    public async Task Reopen_OnlyForNotCompleted()
+    {
+        var id = AddAppointment(new DateTime(2026, 11, 30, 10, 0, 0), AppointmentStatus.Completed);
+
+        Assert.Equal(ErrorType.Validation, (await AppointmentsFor(TestDatabase.Admin).ReopenNotCompletedAsync(id)).ErrorType);
+    }
+
+    [Fact]
+    public async Task Reopen_PastDay_UsesAppointmentTimeAsArrival()
+    {
+        var date = new DateTime(2026, 11, 30, 10, 0, 0);
+        var id = AddAppointment(date, AppointmentStatus.NotCompleted);
+
+        await AppointmentsFor(TestDatabase.Admin).ReopenNotCompletedAsync(id);
+
+        Assert.Equal(date, (await Load(id)).CheckedInAt);
+    }
+
     [Fact]
     public async Task Notifications_MarkAllRead()
     {

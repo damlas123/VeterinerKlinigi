@@ -53,7 +53,19 @@ public record VeterinarianDashboardDto(
     IReadOnlyList<AppointmentDto> TodayAppointments,
     IReadOnlyList<AppointmentDto> PendingAppointments,
     IReadOnlyList<VaccinationDto> UpcomingVaccinations,
-    IReadOnlyList<CountItemDto> NextSevenDays);
+    IReadOnlyList<CountItemDto> NextSevenDays,
+    string Specialty,
+    string ClinicName,
+    int NotCompletedThisMonth,
+    decimal RevenueThisMonth,
+    IReadOnlyList<AppointmentDto> WaitingRoom,
+    AppointmentDto? NextPatient)
+{
+    /// <summary>Bu ay kapanan randevular içinde gerçekleşme oranı (%). Kapanan yoksa null.</summary>
+    public int? AttendanceRate => CompletedThisMonth + NotCompletedThisMonth == 0
+        ? null
+        : (int)Math.Round(100.0 * CompletedThisMonth / (CompletedThisMonth + NotCompletedThisMonth));
+}
 
 /// <summary>Üye paneli özeti.</summary>
 public record MemberDashboardDto(

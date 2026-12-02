@@ -194,10 +194,10 @@ public class ReportManager : ManagerBase, IReportService
             return ServiceResult<VeterinarianDashboardDto>.Forbidden();
         }
 
-        var name = await Repo<Veterinarian>().QueryNoTracking()
+        var vet = await Repo<Veterinarian>().QueryNoTracking()
             .Where(v => v.Id == veterinarianId)
-            .Select(v => v.FullName)
-            .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+            .Select(v => new { v.FullName, v.Specialty, ClinicName = v.Clinic.Name })
+            .FirstOrDefaultAsync(cancellationToken);
 
         var today = Today;
         var todayStart = today.ToDateTime(TimeOnly.MinValue);
@@ -222,6 +222,23 @@ public class ReportManager : ManagerBase, IReportService
             .ToListAsync(cancellationToken);
 
         var completedThisMonth = await mine.CountAsync(a => a.Status == AppointmentStatus.Completed && a.AppointmentDate >= monthStart, cancellationToken);
+        var notCompletedThisMonth = await mine.CountAsync(a => a.Status == AppointmentStatus.NotCompleted && a.AppointmentDate >= monthStart, cancellationToken);
+        var revenueThisMonth = await mine
+            .Where(a => a.Status == AppointmentStatus.Completed && a.AppointmentDate >= monthStart)
+            .SumAsync(a => (decimal?)a.Price, cancellationToken) ?? 0m;
+
+        // Bekleme salonu: bugün gelmiş ("Geldi" işaretli) ama muayenesi henüz tamamlanmamış hastalar (geliş sırasına göre).
+        var waitingRoom = todayAppointments
+            .Where(a => a.CheckedInAt is not null && a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
+            .OrderBy(a => a.CheckedInAt)
+            .ToList();
+
+        // Sıradaki hasta: önce bekleme salonundaki ilk hasta, yoksa bugünün henüz bitmemiş ilk açık randevusu.
+        var nextPatient = waitingRoom.FirstOrDefault()
+            ?? todayAppointments
+                .Where(a => a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved && a.EndDate > now)
+                .OrderBy(a => a.AppointmentDate)
+                .FirstOrDefault();
         var patientCount = await mine.Select(a => a.PetId).Distinct().CountAsync(cancellationToken);
 
         // Önümüzdeki 7 günün randevu sayıları (grafik).
@@ -239,7 +256,7 @@ public class ReportManager : ManagerBase, IReportService
         var dueVaccinations = await _vaccinationService.GetDueAsync(30, cancellationToken);
 
         return ServiceResult<VeterinarianDashboardDto>.Success(new VeterinarianDashboardDto(
-            name,
+            vet?.FullName ?? string.Empty,
             todayAppointments.Count,
             pending.Count,
             completedThisMonth,
@@ -247,7 +264,13 @@ public class ReportManager : ManagerBase, IReportService
             todayAppointments,
             pending.Take(5).ToList(),
             dueVaccinations.Take(8).ToList(),
-            nextSevenDays));
+            nextSevenDays,
+            vet?.Specialty ?? string.Empty,
+            vet?.ClinicName ?? string.Empty,
+            notCompletedThisMonth,
+            revenueThisMonth,
+            waitingRoom,
+            nextPatient));
     }
 
     // =====================================================================

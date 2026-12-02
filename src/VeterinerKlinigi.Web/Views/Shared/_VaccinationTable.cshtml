@@ -5,6 +5,10 @@
 *@
 @{
     var canManage = ViewData["CanManage"] as bool? ?? false;
+
+    // Veteriner sadece kendi uyguladığı aşı kaydını düzenleyip silebilir (servis kuralı: AccessScopes.ManageableBy).
+    var isAdminPanel = (ViewContext.RouteData.Values["area"] as string) == "Admin";
+    var myVetId = int.TryParse(User.FindFirst(AppClaimTypes.VeterinarianId)?.Value, out var parsedVetId) ? parsedVetId : (int?)null;
     var showPet = ViewData["ShowPet"] as bool? ?? false;
     var list = Model.ToList();
     var tableId = "tbl" + Guid.NewGuid().ToString("N")[..8];
@@ -66,8 +70,15 @@ else
                         @if (canManage)
                         {
                             <td class="text-end text-nowrap">
-                                <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="Düzenle"><i class="bi bi-pencil"></i></a>
-                                <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger rounded-pill" title="Sil"><i class="bi bi-trash"></i></a>
+                                @if (isAdminPanel || (myVetId is not null && v.VeterinarianId == myVetId))
+                                {
+                                    <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                    <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger rounded-pill" title="Sil"><i class="bi bi-trash"></i></a>
+                                }
+                                else
+                                {
+                                    <span class="small text-body-secondary" title="Başka bir hekimin kaydı; sadece kaydı giren hekim veya yönetici değiştirebilir."><i class="bi bi-lock"></i></span>
+                                }
                             </td>
                         }
                     </tr>

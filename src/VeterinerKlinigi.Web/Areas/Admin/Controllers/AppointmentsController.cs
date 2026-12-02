@@ -48,6 +48,11 @@ public class AppointmentsController : AdminController
     public async Task<IActionResult> CheckIn(int id, CancellationToken cancellationToken)
         => AfterAction(await _appointmentService.CheckInAsync(id, cancellationToken), id);
 
+    // POST: /Admin/Appointments/Reopen/5 — "Tamamlanmadı" kaydını düzelt (hasta aslında geldi)
+    [HttpPost]
+    public async Task<IActionResult> Reopen(int id, CancellationToken cancellationToken)
+        => AfterAction(await _appointmentService.ReopenNotCompletedAsync(id, cancellationToken), id);
+
     // POST: /Admin/Appointments/NotCompleted/5 — saati geçmiş, gerçekleşmemiş randevu
     [HttpPost]
     public async Task<IActionResult> NotCompleted(int id, CancellationToken cancellationToken)

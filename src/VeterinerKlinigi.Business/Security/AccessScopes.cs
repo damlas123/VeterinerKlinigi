@@ -75,6 +75,27 @@ public static class AccessScopes
         return appointments.Where(_ => false);
     }
 
+    /// <summary>
+    /// Kullanıcının DÜZENLEYEBİLECEĞİ / SİLEBİLECEĞİ aşı kayıtları.
+    /// Admin tümünü; veteriner sadece kendi uyguladığı (kendi adına kayıtlı) aşıları.
+    /// Başka hekimin veya başka kliniğin kaydı veteriner için salt okunurdur; aksi halde bir hekim
+    /// başkasının kaydını silebiliyor veya düzenleyince kayıt onun adına geçiyordu.
+    /// </summary>
+    public static IQueryable<Vaccination> ManageableBy(this IQueryable<Vaccination> vaccinations, ICurrentUserService user)
+    {
+        if (user.IsAdmin)
+        {
+            return vaccinations;
+        }
+
+        if (user.IsVeterinarian && user.VeterinarianId is int veterinarianId)
+        {
+            return vaccinations.VisibleTo(user).Where(v => v.VeterinarianId == veterinarianId);
+        }
+
+        return vaccinations.Where(_ => false);
+    }
+
     /// <summary>Kullanıcının görebileceği aşı kayıtları (görebildiği hayvanlarınkiler).</summary>
     public static IQueryable<Vaccination> VisibleTo(this IQueryable<Vaccination> vaccinations, ICurrentUserService user)
     {

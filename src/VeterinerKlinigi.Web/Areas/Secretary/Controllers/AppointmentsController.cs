@@ -26,6 +26,20 @@ public class AppointmentsController : SecretaryAreaController
         return result.IsSuccess ? View("AppointmentDetails", result.Data) : HandleFailure(result);
     }
 
+    // POST: /Secretary/Appointments/Reopen/5 — "Tamamlanmadı" kaydını düzelt (hasta geç geldi)
+    [HttpPost]
+    public async Task<IActionResult> Reopen(int id, CancellationToken cancellationToken)
+    {
+        var result = await _appointmentService.ReopenNotCompletedAsync(id, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return HandleFailure(result, nameof(Details), new { id });
+        }
+
+        ShowSuccess(result.Message);
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     // POST: /Secretary/Appointments/CheckIn/5 — hasta geldi
     [HttpPost]
     public async Task<IActionResult> CheckIn(int id, string? returnUrl, CancellationToken cancellationToken)

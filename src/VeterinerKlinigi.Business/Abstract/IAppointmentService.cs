@@ -48,6 +48,13 @@ public interface IAppointmentService
     Task<ServiceResult> CheckInAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// "Tamamlanmadı" kaydını düzeltir: hasta aslında geldiyse (geç geldi veya yanlışlıkla işaretlendi)
+    /// randevu tekrar açılır ve "Geldi" işaretlenir; veteriner muayene notunu girip tamamlayabilir.
+    /// Admin, sekreter veya randevunun hekimi yapabilir. Hayvan sahibine düzeltme bildirimi gider.
+    /// </summary>
+    Task<ServiceResult> ReopenNotCompletedAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Bitiş saati geçtiği halde "Geldi" işaretlenmemiş randevuları "Tamamlanmadı" yapar; hayvan sahibine,
     /// hekime ve yöneticilere site içi bildirim oluşturur. Arka plan görevi tarafından düzenli çağrılır.
     /// </summary>

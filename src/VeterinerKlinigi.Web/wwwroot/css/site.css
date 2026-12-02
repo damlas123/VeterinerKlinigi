@@ -735,3 +735,233 @@ span[data-valmsg-for] {
 .input-validation-error:focus {
     box-shadow: 0 0 0 0.25rem rgba(214, 69, 69, 0.15);
 }
+
+/* =====================================================================
+   PANELLER (v3) — rol bazlı vurgu rengi, kenar menü kullanıcı kartı,
+   karşılama kartı, gün akışı (zaman çizelgesi), metrik kutuları
+   ===================================================================== */
+
+/* Her panelin kendi vurgu rengi: Admin lacivert, Veteriner yeşil, Sekreter turuncu, Üye marka yeşili */
+.pv-panel { --pv-accent: var(--pv-primary); --pv-accent-rgb: var(--pv-primary-rgb); --pv-accent-soft: var(--pv-primary-soft); --pv-accent-dark: var(--pv-primary-dark); }
+.pv-panel[data-panel="admin"] { --pv-accent: #3d5a98; --pv-accent-rgb: 61, 90, 152; --pv-accent-soft: #eaf0fb; --pv-accent-dark: #2c4475; }
+.pv-panel[data-panel="vet"] { --pv-accent: #1f8a7a; --pv-accent-rgb: 31, 138, 122; --pv-accent-soft: #e3f4f1; --pv-accent-dark: #156659; }
+.pv-panel[data-panel="secretary"] { --pv-accent: #c26a1b; --pv-accent-rgb: 194, 106, 27; --pv-accent-soft: #fdf0e3; --pv-accent-dark: #8f4d12; }
+
+.pv-panel .pv-side-nav .nav-link:hover,
+.pv-panel .pv-side-nav .nav-link.active {
+    background-color: var(--pv-accent-soft);
+    color: var(--pv-accent-dark);
+}
+
+.pv-panel .pv-side-nav .nav-link.active { box-shadow: inset 3px 0 0 var(--pv-accent); }
+
+@media (max-width: 767.98px) {
+    .pv-panel .pv-side-nav .nav-link.active { box-shadow: inset 0 -3px 0 var(--pv-accent); }
+}
+
+.pv-sidebar { background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%); }
+
+.pv-sidebar-user {
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0.5rem 0.75rem;
+    padding: 0.85rem;
+    border-radius: 1rem;
+    background-color: var(--pv-accent-soft);
+}
+
+.pv-avatar-panel {
+    width: 2.6rem;
+    height: 2.6rem;
+    background-color: var(--pv-accent);
+    color: #ffffff;
+}
+
+.pv-sidebar-role {
+    font-size: 0.78rem;
+    color: var(--pv-accent-dark);
+    font-weight: 600;
+}
+
+.pv-side-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8aa59c;
+    padding: 0.75rem 1rem 0.35rem;
+}
+
+.min-w-0 { min-width: 0; }
+
+.pv-panel-content { background-color: var(--pv-bg); }
+
+/* Panel kartları: daha sakin gölge, belirgin kenar */
+.pv-panel .pv-card {
+    border-color: #e6eeea;
+    box-shadow: 0 1px 2px rgba(35, 66, 58, 0.04), 0 0.5rem 1.25rem rgba(35, 66, 58, 0.04);
+}
+
+.pv-panel .pv-stat .pv-icon { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+
+.pv-section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+/* ---------- Karşılama kartı (dashboard üstü) ---------- */
+.pv-hero-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    padding: 1.5rem 1.75rem;
+    color: #ffffff;
+    background: linear-gradient(120deg, var(--pv-accent-dark) 0%, var(--pv-accent) 60%, rgba(var(--pv-accent-rgb), 0.85) 100%);
+    box-shadow: 0 0.75rem 2rem rgba(var(--pv-accent-rgb), 0.25);
+}
+
+.pv-hero-card::after {
+    content: "";
+    position: absolute;
+    right: -3rem;
+    top: -3rem;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.pv-hero-card h1 { color: #ffffff; }
+
+.pv-hero-eyebrow {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    opacity: 0.85;
+    margin-bottom: 0.25rem;
+}
+
+.pv-hero-pill {
+    position: relative;
+    z-index: 1;
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 2rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.pv-hero-card .btn-light { position: relative; z-index: 1; }
+
+/* ---------- Sıradaki hasta ---------- */
+.pv-next-time {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 5rem;
+    padding: 0.75rem 0.5rem;
+    border-radius: 1rem;
+    background-color: var(--pv-accent-soft);
+    color: var(--pv-accent-dark);
+}
+
+.pv-next-hour { font-size: 1.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+/* ---------- Bekleme salonu / kısa liste satırları ---------- */
+.pv-waiting-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--pv-border);
+    border-radius: 0.9rem;
+    background-color: #ffffff;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pv-waiting-item:hover { border-color: rgba(var(--pv-accent-rgb), 0.4); background-color: #fcfefd; }
+
+.pv-date-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 3rem;
+    padding: 0.3rem 0.4rem;
+    border-radius: 0.7rem;
+    background-color: var(--pv-accent-soft);
+    color: var(--pv-accent-dark);
+    line-height: 1.1;
+}
+
+.pv-date-chip span { font-weight: 700; font-size: 1.1rem; }
+.pv-date-chip small { font-size: 0.7rem; text-transform: uppercase; }
+
+/* ---------- Gün akışı (zaman çizelgesi) ---------- */
+.pv-agenda-item {
+    display: grid;
+    grid-template-columns: 3.5rem 1rem 1fr;
+    gap: 0.75rem;
+    position: relative;
+}
+
+.pv-agenda-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: calc(3.5rem + 0.75rem + 0.5rem - 1px);
+    top: 1.4rem;
+    bottom: -0.2rem;
+    width: 2px;
+    background-color: var(--pv-border);
+}
+
+.pv-agenda-time { display: flex; flex-direction: column; text-align: right; font-variant-numeric: tabular-nums; padding-top: 0.15rem; }
+
+.pv-agenda-dot {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.35rem;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 2px var(--pv-border);
+    background-color: #cfdcd6;
+    z-index: 1;
+}
+
+.pv-agenda-body {
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 0.75rem;
+    border-radius: 0.9rem;
+    background-color: #fbfdfc;
+    border: 1px solid var(--pv-border);
+}
+
+.pv-agenda-arrived .pv-agenda-dot { background-color: var(--pv-accent); box-shadow: 0 0 0 2px rgba(var(--pv-accent-rgb), 0.35); }
+.pv-agenda-arrived .pv-agenda-body { border-color: rgba(var(--pv-accent-rgb), 0.45); background-color: var(--pv-accent-soft); }
+.pv-agenda-done .pv-agenda-dot { background-color: var(--pv-sky-text); }
+.pv-agenda-done .pv-agenda-body { opacity: 0.75; }
+.pv-agenda-missed .pv-agenda-dot { background-color: #d9a640; }
+.pv-agenda-missed .pv-agenda-body { opacity: 0.7; }
+.pv-agenda-late .pv-agenda-dot { background-color: #e07a7a; }
+
+/* ---------- Metrik kutuları ---------- */
+.pv-metric {
+    padding: 0.85rem 1rem;
+    border-radius: 0.9rem;
+    background-color: #f7faf9;
+    border: 1px solid var(--pv-border);
+    color: var(--pv-text);
+    height: 100%;
+}
+
+a.pv-metric:hover { border-color: rgba(var(--pv-accent-rgb), 0.45); }
+
+.pv-metric-value { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pv-metric-label { font-size: 0.8rem; color: #6c8a80; }
+
+@media (max-width: 575.98px) {
+    .pv-hero-card { padding: 1.25rem; }
+    .pv-agenda-item { grid-template-columns: 3rem 1rem 1fr; gap: 0.5rem; }
+    .pv-agenda-item:not(:last-child)::before { left: calc(3rem + 0.5rem + 0.5rem - 1px); }
+}

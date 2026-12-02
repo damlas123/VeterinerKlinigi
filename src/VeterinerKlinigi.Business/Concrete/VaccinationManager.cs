@@ -121,7 +121,7 @@ public class VaccinationManager : ManagerBase, IVaccinationService
         }
 
         var dto = await Vaccinations.QueryNoTracking()
-            .VisibleTo(CurrentUser)
+            .ManageableBy(CurrentUser)
             .Where(v => v.Id == id)
             .Select(v => new VaccinationSaveDto
             {
@@ -163,7 +163,7 @@ public class VaccinationManager : ManagerBase, IVaccinationService
         }
 
         var vaccination = await Vaccinations.Query()
-            .VisibleTo(CurrentUser)
+            .ManageableBy(CurrentUser)
             .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
         if (vaccination is null)
         {
@@ -190,7 +190,7 @@ public class VaccinationManager : ManagerBase, IVaccinationService
         }
 
         var vaccination = await Vaccinations.Query()
-            .VisibleTo(CurrentUser)
+            .ManageableBy(CurrentUser)
             .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
         if (vaccination is null)
         {

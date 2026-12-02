@@ -7,13 +7,16 @@
     var noShow = Model.Count(a => a.Status == AppointmentStatus.NotCompleted);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h1 class="h3 mb-1">Bugünün randevuları</h1>
-        <p class="text-body-secondary mb-0">@DateTime.Today.ToString("dd MMMM yyyy dddd") · Gelen hastayı <strong>Geldi</strong> olarak işaretleyin; veteriner muayeneyi ancak bundan sonra tamamlayabilir.</p>
+<section class="pv-hero-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="pv-hero-eyebrow"><i class="bi bi-person-workspace me-1"></i>Sekreter Paneli · @DateTime.Today.ToString("dd MMMM yyyy dddd")</div>
+            <h1 class="h3 mb-1">Bugünün randevu defteri</h1>
+            <p class="mb-0 opacity-75">Gelen hastayı <strong>Geldi</strong> olarak işaretleyin; veteriner muayeneyi ancak bundan sonra tamamlayabilir.</p>
+        </div>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-light rounded-pill"><i class="bi bi-calendar2-week me-1"></i>Tüm randevular</a>
     </div>
-    <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-primary rounded-pill"><i class="bi bi-calendar2-week me-1"></i>Tüm randevular</a>
-</div>
+</section>
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bugünkü randevu", Model.Count.ToString(), "bi-calendar-day", "pv-icon-green")' /></div>

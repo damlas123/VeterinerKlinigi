@@ -3,25 +3,32 @@
     // solda role göre değişen menü, sağda sayfanın içeriği bulunur.
     Layout = "_Layout";
     var area = ViewContext.RouteData.Values["area"] as string;
-    var (panelName, panelIcon) = area switch
+    var (panelName, panelIcon, theme) = area switch
     {
-        "Admin" => ("Yönetim Paneli", "bi-shield-lock"),
-        "Veterinarian" => ("Veteriner Paneli", "bi-heart-pulse"),
-        "Secretary" => ("Sekreter Paneli", "bi-person-workspace"),
-        _ => ("Üye Paneli", "bi-house-heart")
+        "Admin" => ("Yönetim Paneli", "bi-shield-lock", "admin"),
+        "Veterinarian" => ("Veteriner Paneli", "bi-heart-pulse", "vet"),
+        "Secretary" => ("Sekreter Paneli", "bi-person-workspace", "secretary"),
+        _ => ("Üye Paneli", "bi-house-heart", "member")
     };
+    var fullName = User.FindFirst(AppClaimTypes.FullName)?.Value ?? User.Identity?.Name ?? "";
 }
 
-<div class="container-fluid">
+@* data-panel: her rolün kendi vurgu rengi olur (site.css → [data-panel="..."]). *@
+<div class="container-fluid pv-panel" data-panel="@theme">
     <div class="row">
         <aside class="col-md-3 col-xl-2 pv-sidebar py-3">
-            <div class="pv-sidebar-title d-none d-md-flex align-items-center gap-2 px-3 mb-3">
-                <i class="bi @panelIcon"></i><span>@panelName</span>
+            <div class="pv-sidebar-user d-none d-md-flex">
+                <span class="pv-avatar pv-avatar-panel">@DisplayText.Initial(fullName)</span>
+                <div class="min-w-0">
+                    <div class="fw-semibold text-truncate">@fullName</div>
+                    <div class="pv-sidebar-role"><i class="bi @panelIcon me-1"></i>@panelName</div>
+                </div>
             </div>
+            <div class="pv-side-label d-none d-md-block">Menü</div>
             <nav class="nav pv-side-nav flex-md-column flex-nowrap overflow-auto">
                 @if (area == "Admin")
                 {
-                    <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Dashboard</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i>Genel bakış</a>
                     <a class="nav-link" asp-area="Admin" asp-controller="Clinics" asp-action="Index"><i class="bi bi-hospital"></i>Klinikler</a>
                     <a class="nav-link" asp-area="Admin" asp-controller="Services" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>Hizmetler</a>
                     <a class="nav-link" asp-area="Admin" asp-controller="Veterinarians" asp-action="Index"><i class="bi bi-person-badge"></i>Veterinerler</a>
@@ -32,7 +39,7 @@
                 }
                 else if (area == "Veterinarian")
                 {
-                    <a class="nav-link" asp-area="Veterinarian" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Dashboard</a>
+                    <a class="nav-link" asp-area="Veterinarian" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-sun"></i>Bugünüm</a>
                     <a class="nav-link" asp-area="Veterinarian" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar2-week"></i>Randevularım</a>
                     <a class="nav-link" asp-area="Veterinarian" asp-controller="ExaminationNotes" asp-action="Index"><i class="bi bi-journal-medical"></i>Muayene notlarım</a>
                     <a class="nav-link" asp-area="Veterinarian" asp-controller="Patients" asp-action="Index"><i class="bi bi-heart"></i>Hastalarım</a>
@@ -47,13 +54,13 @@
                 }
                 else
                 {
-                    <a class="nav-link" asp-area="Member" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Dashboard</a>
+                    <a class="nav-link" asp-area="Member" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-house-heart"></i>Özet</a>
                     <a class="nav-link" asp-area="Member" asp-controller="Pets" asp-action="Index"><i class="bi bi-heart"></i>Evcil hayvanlarım</a>
                     <a class="nav-link" asp-area="Member" asp-controller="Appointments" asp-action="Index"><i class="bi bi-calendar2-week"></i>Randevularım</a>
                     <a class="nav-link" asp-area="Member" asp-controller="Appointments" asp-action="Create"><i class="bi bi-calendar-plus"></i>Yeni randevu</a>
                     <a class="nav-link" asp-area="Member" asp-controller="Vaccinations" asp-action="Index"><i class="bi bi-capsule"></i>Aşı takvimi</a>
                 }
-                <hr class="d-none d-md-block my-2" />
+                <div class="pv-side-label d-none d-md-block">Hesap</div>
                 <a class="nav-link" asp-area="" asp-controller="Notifications" asp-action="Index"><i class="bi bi-bell"></i>Bildirimler</a>
                 <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-person"></i>Profilim</a>
                 <a class="nav-link" asp-area="" asp-controller="Account" asp-action="ApiToken"><i class="bi bi-robot"></i>API / MCP</a>

@@ -207,10 +207,10 @@ public sealed class VeterinerKlinigiTools
     }
 
     [McpServerTool(Name = "randevularim", ReadOnly = true, Title = "Randevularım")]
-    [Description("Giriş yapan kullanıcının randevularını listeler. Durum: Pending, Approved, Rejected, Completed, Cancelled (boş = tümü).")]
+    [Description("Giriş yapan kullanıcının randevularını listeler. Durum: Pending, Approved, Rejected, Completed, Cancelled, NotCompleted (boş = tümü).")]
     public static async Task<string> Randevularim(
         IAppointmentService appointmentService,
-        [Description("İsteğe bağlı durum filtresi: Pending, Approved, Rejected, Completed veya Cancelled.")] string? durum = null,
+        [Description("İsteğe bağlı durum filtresi: Pending, Approved, Rejected, Completed, Cancelled veya NotCompleted.")] string? durum = null,
         CancellationToken cancellationToken = default)
     {
         AppointmentStatus? status = null;
@@ -218,7 +218,7 @@ public sealed class VeterinerKlinigiTools
         {
             if (!Enum.TryParse<AppointmentStatus>(durum, ignoreCase: true, out var parsed))
             {
-                throw new McpException("Durum şunlardan biri olmalıdır: Pending, Approved, Rejected, Completed, Cancelled.");
+                throw new McpException("Durum şunlardan biri olmalıdır: Pending, Approved, Rejected, Completed, Cancelled, NotCompleted.");
             }
 
             status = parsed;

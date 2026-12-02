@@ -128,6 +128,18 @@
                         <button type="submit" class="btn btn-primary rounded-pill"><i class="bi bi-person-check me-1"></i>Geldi</button>
                     </form>
                 }
+                @if (Model.CanReopen && area != "Member")
+                {
+                    <div class="alert alert-warning small py-2 mb-1">
+                        <i class="bi bi-info-circle me-1"></i>Randevu, hasta "Geldi" işaretlenmediği için <strong>Tamamlanmadı</strong> olarak kapandı.
+                        Hasta geç geldiyse veya yanlışlıkla kapandıysa düzeltebilirsiniz.
+                    </div>
+                    <form asp-action="Reopen" asp-route-id="@a.Id" method="post" class="d-grid"
+                          data-confirm="Randevu tekrar açılacak ve hasta 'Geldi' olarak işaretlenecek. Veteriner muayene notunu girip tamamlayabilecek. Hayvan sahibine düzeltme bildirimi gider."
+                          data-confirm-button="Evet, düzelt">
+                        <button type="submit" class="btn btn-primary rounded-pill"><i class="bi bi-arrow-counterclockwise me-1"></i>Hasta geldi, düzelt</button>
+                    </form>
+                }
                 @if (Model.CanComplete)
                 {
                     <a asp-action="Complete" asp-route-id="@a.Id" class="btn btn-primary rounded-pill"><i class="bi bi-clipboard2-check me-1"></i>Muayeneyi tamamla</a>
@@ -172,7 +184,7 @@
                         <button type="submit" class="btn btn-outline-danger rounded-pill"><i class="bi bi-trash me-1"></i>Kaydı sil</button>
                     </form>
                 }
-                @if (!Model.CanApprove && !Model.CanReject && !Model.CanComplete && !Model.CanEdit && !Model.CanCancel && !Model.CanDelete && !(Model.CanMarkNotCompleted && area != "Member") && !(Model.CanCheckIn && area is "Secretary" or "Admin"))
+                @if (!Model.CanApprove && !Model.CanReject && !Model.CanComplete && !Model.CanEdit && !Model.CanCancel && !Model.CanDelete && !(Model.CanMarkNotCompleted && area != "Member") && !(Model.CanCheckIn && area is "Secretary" or "Admin") && !(Model.CanReopen && area != "Member"))
                 {
                     <p class="text-body-secondary small mb-0">Bu randevu için yapılabilecek bir işlem yok.</p>
                 }

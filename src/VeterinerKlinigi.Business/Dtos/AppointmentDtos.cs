@@ -48,7 +48,8 @@ public record AppointmentDetailDto(
     bool CanComplete,
     bool CanDelete,
     bool CanMarkNotCompleted,
-    bool CanCheckIn);
+    bool CanCheckIn,
+    bool CanReopen);
 
 /// <summary>Randevu listesini filtrelemek için.</summary>
 public class AppointmentFilter

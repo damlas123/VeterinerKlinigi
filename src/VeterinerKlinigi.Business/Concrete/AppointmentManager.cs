@@ -154,7 +154,9 @@ public class AppointmentManager : ManagerBase, IAppointmentService
             CanDelete: CurrentUser.IsAdmin && a.Status is AppointmentStatus.Cancelled or AppointmentStatus.Rejected && note is null,
             CanMarkNotCompleted: canDecide && isDue && !checkedIn && note is null,
             CanCheckIn: (CurrentUser.IsAdmin || CurrentUser.IsSecretary) && isOpen && !checkedIn
-                && DateOnly.FromDateTime(a.AppointmentDate) == DateOnly.FromDateTime(now));
+                && DateOnly.FromDateTime(a.AppointmentDate) == DateOnly.FromDateTime(now),
+            CanReopen: (CurrentUser.IsAdmin || CurrentUser.IsSecretary || isAssignedVet)
+                && a.Status == AppointmentStatus.NotCompleted && note is null);
 
         return ServiceResult<AppointmentDetailDto>.Success(detail);
     }
@@ -274,6 +276,11 @@ public class AppointmentManager : ManagerBase, IAppointmentService
         if (CurrentUser.IsVeterinarian && !CurrentUser.IsAdmin)
         {
             return ServiceResult<AppointmentDto>.Forbidden("Veteriner hesabıyla randevu oluşturulamaz.");
+        }
+
+        if (CurrentUser.IsSecretary && !CurrentUser.IsAdmin)
+        {
+            return ServiceResult<AppointmentDto>.Forbidden("Sekreter hesabıyla randevu oluşturulamaz; randevuyu hayvan sahibi alır.");
         }
 
         try
@@ -638,6 +645,51 @@ public class AppointmentManager : ManagerBase, IAppointmentService
 
         await UnitOfWork.SaveChangesAsync(cancellationToken);
         return ServiceResult.Success("Hasta 'Geldi' olarak işaretlendi. Veteriner muayeneyi tamamlayabilir.");
+    }
+
+    public async Task<ServiceResult> ReopenNotCompletedAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var query = Appointments.Query().Where(a => a.Id == id);
+        if (!CurrentUser.IsAdmin && !CurrentUser.IsSecretary)
+        {
+            if (!CurrentUser.IsVeterinarian || CurrentUser.VeterinarianId is not int veterinarianId)
+            {
+                return ServiceResult.NotFound("Randevu bulunamadı.");
+            }
+
+            query = query.Where(a => a.VeterinarianId == veterinarianId);
+        }
+
+        var appointment = await query.FirstOrDefaultAsync(cancellationToken);
+        if (appointment is null)
+        {
+            return ServiceResult.NotFound("Randevu bulunamadı.");
+        }
+
+        if (appointment.Status != AppointmentStatus.NotCompleted)
+        {
+            return ServiceResult.Invalid($"Sadece 'Tamamlanmadı' durumundaki randevular düzeltilebilir. Mevcut durum: {DisplayText.Status(appointment.Status)}.");
+        }
+
+        // Hasta geldi: randevu tekrar açılır ve "Geldi" işaretlenir. Geçmiş bir günün kaydı düzeltiliyorsa
+        // geliş zamanı olarak randevu saati yazılır.
+        var now = Now;
+        appointment.Status = AppointmentStatus.Approved;
+        appointment.CheckedInAt = appointment.AppointmentDate.Date == now.Date ? now : appointment.AppointmentDate;
+
+        var info = await LoadNotificationInfoAsync(appointment.Id, cancellationToken);
+        await Repo<Notification>().AddAsync(new Notification
+        {
+            UserId = info.OwnerId,
+            Title = "Randevu kaydınız düzeltildi",
+            Message = $"{info.Date:dd.MM.yyyy HH:mm} tarihli {info.PetName} randevunuz 'geldi' olarak düzeltildi; " +
+                      "'Randevunuza gelmediniz' bildirimini dikkate almayınız.",
+            Url = $"/Member/Appointments/Details/{appointment.Id}",
+            CreatedAt = now
+        }, cancellationToken);
+
+        await UnitOfWork.SaveChangesAsync(cancellationToken);
+        return ServiceResult.Success("Randevu düzeltildi: hasta 'Geldi' olarak işaretlendi, veteriner muayeneyi tamamlayabilir.");
     }
 
     public async Task<int> ProcessNoShowsAsync(CancellationToken cancellationToken = default)

@@ -30,6 +30,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\VeterinerKlinigi.Business\VeterinerKlinigi.Business.csproj" />
     <ProjectReference Include="..\..\src\VeterinerKlinigi.Data\VeterinerKlinigi.Data.csproj" />
+    <!-- Panel (Area) controller'larının yetki özniteliklerini doğrulamak için (RoleAuthorizationTests) -->
+    <ProjectReference Include="..\..\src\VeterinerKlinigi.Web\VeterinerKlinigi.Web.csproj" />
   </ItemGroup>
 
 </Project>

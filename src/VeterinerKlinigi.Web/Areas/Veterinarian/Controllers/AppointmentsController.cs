@@ -46,6 +46,20 @@ public class AppointmentsController : VeterinarianAreaController
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    // POST: /Veterinarian/Appointments/Reopen/5 — "Tamamlanmadı" kaydını düzelt (hasta aslında geldi)
+    [HttpPost]
+    public async Task<IActionResult> Reopen(int id, CancellationToken cancellationToken)
+    {
+        var result = await _appointmentService.ReopenNotCompletedAsync(id, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return HandleFailure(result, nameof(Details), new { id });
+        }
+
+        ShowSuccess(result.Message);
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     // POST: /Veterinarian/Appointments/NotCompleted/5 — hayvan getirilmedi, muayene yapılmadı
     [HttpPost]
     public async Task<IActionResult> NotCompleted(int id, CancellationToken cancellationToken)
