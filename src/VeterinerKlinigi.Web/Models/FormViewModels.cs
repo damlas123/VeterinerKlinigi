@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using VeterinerKlinigi.Business.Common;
 using VeterinerKlinigi.Business.Dtos;
+using VeterinerKlinigi.Business.Validation;
 using VeterinerKlinigi.Entities.Constants;
 
 namespace VeterinerKlinigi.Web.Models;
@@ -42,11 +43,14 @@ public class AppointmentFormViewModel
 
     /// <summary>Saat seçilirken JavaScript tarafından doldurulur.</summary>
     [Display(Name = "Veteriner")]
+    // [Required] açıkça yazılmazsa ASP.NET int alanlar için İngilizce "The Veteriner field is required." üretiyordu.
+    [Required(ErrorMessage = "Lütfen listeden bir saat seçin.")]
     [Range(1, int.MaxValue, ErrorMessage = "Lütfen listeden bir saat seçin.")]
     public int VeterinarianId { get; set; }
 
     [Display(Name = "Tarih")]
     [Required(ErrorMessage = ValidationMessages.Required)]
+    [NotInPast(ErrorMessage = "Geçmiş bir tarihe randevu alınamaz. Bugün veya sonrasını seçin.")]
     public DateOnly Date { get; set; }
 
     /// <summary>"10:30" biçiminde; JavaScript ile seçilen saat düğmesinden gelir.</summary>

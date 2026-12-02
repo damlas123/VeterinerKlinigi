@@ -41,3 +41,23 @@ if ($.validator) {
         step: $.validator.format("Değer {0} ve katları olmalıdır.")
     });
 }
+
+// [NotInPast] (randevu tarihi) ve [NotInFuture] (doğum tarihi) kuralları.
+// Sunucudaki karşılıkları: VeterinerKlinigi.Business/Validation/DateValidationAttributes.cs
+// <input type="date"> değeri yyyy-MM-dd biçimindedir; bu biçimde metin karşılaştırması tarih sırasını verir.
+if ($.validator && $.validator.unobtrusive) {
+    var pvToday = function () {
+        var d = new Date();
+        var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    };
+
+    $.validator.addMethod("notinpast", function (value, element) {
+        return this.optional(element) || value >= pvToday();
+    });
+    $.validator.addMethod("notinfuture", function (value, element) {
+        return this.optional(element) || value <= pvToday();
+    });
+    $.validator.unobtrusive.adapters.addBool("notinpast");
+    $.validator.unobtrusive.adapters.addBool("notinfuture");
+}

@@ -37,11 +37,12 @@ public class RegisterViewModel
     [Display(Name = "E-posta")]
     [Required(ErrorMessage = ValidationMessages.Required)]
     [EmailAddress(ErrorMessage = ValidationMessages.Email)]
+    [RegularExpression(ValidationPatterns.Email, ErrorMessage = ValidationMessages.Email)]
     [StringLength(FieldLengths.Email, ErrorMessage = ValidationMessages.MaxLength)]
     public string Email { get; set; } = string.Empty;
 
     [Display(Name = "Telefon")]
-    [Phone(ErrorMessage = ValidationMessages.Phone)]
+    [RegularExpression(ValidationPatterns.Phone, ErrorMessage = ValidationMessages.Phone)]
     [StringLength(FieldLengths.Phone, ErrorMessage = ValidationMessages.MaxLength)]
     public string? PhoneNumber { get; set; }
 
@@ -75,7 +76,7 @@ public class ProfileViewModel
     public string LastName { get; set; } = string.Empty;
 
     [Display(Name = "Telefon")]
-    [Phone(ErrorMessage = ValidationMessages.Phone)]
+    [RegularExpression(ValidationPatterns.Phone, ErrorMessage = ValidationMessages.Phone)]
     [StringLength(FieldLengths.Phone, ErrorMessage = ValidationMessages.MaxLength)]
     public string? PhoneNumber { get; set; }
 

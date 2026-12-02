@@ -195,8 +195,11 @@ else
                 loadSlots();
             });
 
-            // Gizli alanlar da doğrulansın (jQuery Validate varsayılan olarak gizli alanları atlar).
-            $('#appointmentForm').data('validator') && ($('#appointmentForm').data('validator').settings.ignore = ':hidden:not(#Time, #VeterinarianId)');
+            // Gizli saat alanı da doğrulansın (jQuery Validate varsayılan olarak gizli alanları atlar).
+            // Saat ve veteriner aynı tıklamayla seçildiği için yalnızca saat denetlenir; ikisi birden
+            // denetlenince "Lütfen listeden bir saat seçin." mesajı iki kez görünüyordu.
+            // Veteriner seçimi sunucuda ayrıca doğrulanmaya devam eder.
+            $('#appointmentForm').data('validator') && ($('#appointmentForm').data('validator').settings.ignore = ':hidden:not(#Time)');
 
             loadSlots();
         });

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using VeterinerKlinigi.Business.Common;
+using VeterinerKlinigi.Business.Validation;
 using VeterinerKlinigi.Entities.Constants;
 using VeterinerKlinigi.Entities.Enums;
 
@@ -65,6 +66,7 @@ public class PetSaveDto
 
     [Display(Name = "Doğum tarihi")]
     [Required(ErrorMessage = ValidationMessages.Required)]
+    [NotInFuture(ErrorMessage = "Doğum tarihi gelecekte olamaz.")]
     public DateOnly BirthDate { get; set; }
 
     [Display(Name = "Kilo (kg)")]

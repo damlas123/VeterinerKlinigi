@@ -41,6 +41,9 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddScoped<IPetPhotoStorage, PetPhotoStorage>();
 
+// [NotInPast] / [NotInFuture] tarih kurallarının istemci tarafı (jQuery Validation) karşılığı.
+builder.Services.AddSingleton<Microsoft.AspNetCore.Mvc.DataAnnotations.IValidationAttributeAdapterProvider, DateValidationAdapterProvider>();
+
 // ---------- ASP.NET Core Identity ----------
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -120,6 +123,10 @@ builder.Services
 
         // Zorunluluk sadece [Required] ile belirtilsin (C# nullable ayarı tek başına "zorunlu" anlamına gelmesin).
         options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+        // Boş bırakılamayan alanlara (int, bool, DateOnly) otomatik eklenen [Required] kuralının
+        // İngilizce mesajını Türkçeleştir.
+        options.ModelMetadataDetailsProviders.Add(new TurkishRequiredMetadataProvider());
 
         // Model binding hata mesajlarını Türkçeleştir.
         var messages = options.ModelBindingMessageProvider;

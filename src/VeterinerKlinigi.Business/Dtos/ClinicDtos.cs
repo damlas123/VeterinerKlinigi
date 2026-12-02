@@ -33,12 +33,13 @@ public class ClinicSaveDto
 
     [Display(Name = "Telefon")]
     [Required(ErrorMessage = ValidationMessages.Required)]
-    [Phone(ErrorMessage = ValidationMessages.Phone)]
+    [RegularExpression(ValidationPatterns.Phone, ErrorMessage = ValidationMessages.Phone)]
     [StringLength(FieldLengths.Phone, ErrorMessage = ValidationMessages.MaxLength)]
     public string Phone { get; set; } = string.Empty;
 
     [Display(Name = "E-posta")]
     [EmailAddress(ErrorMessage = ValidationMessages.Email)]
+    [RegularExpression(ValidationPatterns.Email, ErrorMessage = ValidationMessages.Email)]
     [StringLength(FieldLengths.Email, ErrorMessage = ValidationMessages.MaxLength)]
     public string? Email { get; set; }
 

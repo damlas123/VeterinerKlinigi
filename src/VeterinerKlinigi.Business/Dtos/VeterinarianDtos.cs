@@ -49,11 +49,12 @@ public class VeterinarianCreateDto
     [Display(Name = "E-posta (giriş adı)")]
     [Required(ErrorMessage = ValidationMessages.Required)]
     [EmailAddress(ErrorMessage = ValidationMessages.Email)]
+    [RegularExpression(ValidationPatterns.Email, ErrorMessage = ValidationMessages.Email)]
     [StringLength(FieldLengths.Email, ErrorMessage = ValidationMessages.MaxLength)]
     public string Email { get; set; } = string.Empty;
 
     [Display(Name = "Telefon")]
-    [Phone(ErrorMessage = ValidationMessages.Phone)]
+    [RegularExpression(ValidationPatterns.Phone, ErrorMessage = ValidationMessages.Phone)]
     [StringLength(FieldLengths.Phone, ErrorMessage = ValidationMessages.MaxLength)]
     public string? PhoneNumber { get; set; }
 
@@ -104,7 +105,7 @@ public class VeterinarianUpdateDto
     public string? Biography { get; set; }
 
     [Display(Name = "Telefon")]
-    [Phone(ErrorMessage = ValidationMessages.Phone)]
+    [RegularExpression(ValidationPatterns.Phone, ErrorMessage = ValidationMessages.Phone)]
     [StringLength(FieldLengths.Phone, ErrorMessage = ValidationMessages.MaxLength)]
     public string? PhoneNumber { get; set; }
 
