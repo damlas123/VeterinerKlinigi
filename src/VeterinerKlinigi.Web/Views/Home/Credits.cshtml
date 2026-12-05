@@ -1,0 +1,37 @@
+@model IReadOnlyList<SitePhoto>
+@{
+    ViewData["Title"] = "Görsel kaynakları";
+    ViewData["Description"] = "PatiVet sitesinde kullanılan fotoğrafların fotoğrafçıları ve Creative Commons lisansları.";
+}
+
+<section class="pv-page-head">
+    <div class="container">
+        <span class="pv-eyebrow">Atıflar</span>
+        <h1 class="mb-2">Görsel kaynakları</h1>
+        <p class="lead mb-0">
+            Sitedeki tüm hayvan fotoğrafları Wikimedia Commons'tan özgür lisanslarla alınmıştır. CC BY ve CC BY-SA lisansları
+            fotoğrafçının adının ve lisansın belirtilmesini şart koşar. Yazı tipleri (Fraunces, Manrope) SIL Open Font License ile kullanılmaktadır.
+        </p>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-3">
+        @foreach (var p in Model)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card pv-card pv-photo-card h-100">
+                    <div class="pv-photo"><img src="@p.Url" alt="@p.Alt" loading="lazy" /></div>
+                    <div class="card-body">
+                        <div class="fw-semibold mb-1">@p.Caption</div>
+                        <div class="small text-body-secondary">
+                            Fotoğraf: @p.Author ·
+                            <a href="@p.LicenseUrl" target="_blank" rel="noopener license">@p.License</a> ·
+                            <a href="@p.SourceUrl" target="_blank" rel="noopener">Kaynak</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

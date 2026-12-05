@@ -1,29 +1,50 @@
-@model VeterinarianDetailDto
+@model VeterinarianDetailPageViewModel
 @{
-    var v = Model.Veterinarian;
+    var v = Model.Detail.Veterinarian;
     ViewData["Title"] = v.FullName;
+    ViewData["Description"] = $"{v.FullName} — {v.Specialty}, {v.ClinicName}. Çalışma saatleri, verdiği hizmetler ve müşteri yorumları."
+        + (Model.Summary.Count > 0 ? $" Puan: {Model.Summary.Average:0.0}/5." : "");
 }
 
+<section class="pv-page-head">
+    <div class="container">
+        <nav aria-label="Sayfa konumu">
+            <ol class="breadcrumb pv-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Ana sayfa</a></li>
+                <li class="breadcrumb-item"><a asp-action="Veterinarians">Veterinerlerimiz</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@v.FullName</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-wrap align-items-center gap-4">
+            <div class="pv-vet-avatar pv-vet-avatar-lg" aria-hidden="true">@DisplayText.Initial(v.FullName)</div>
+            <div>
+                <h1 class="mb-1">@v.FullName</h1>
+                <div class="text-caramel fw-semibold">@v.Specialty</div>
+                <div class="small text-body-secondary"><i class="bi bi-hospital me-1" aria-hidden="true"></i>@v.ClinicName</div>
+            </div>
+            @if (Model.Summary.Count > 0)
+            {
+                <a href="#hekim-yorumlari" class="ms-lg-auto d-flex align-items-center gap-2 text-decoration-none">
+                    <span class="pv-rating-value fs-1">@Model.Summary.Average.ToString("0.0")</span>
+                    <span><partial name="_Stars" model="Model.Summary.Average" /><span class="d-block small text-body-secondary">@Model.Summary.Count yorum</span></span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
 <section class="container py-5">
-    <a asp-action="Veterinarians" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Veterinerlerimiz</a>
-    <div class="row g-4 mt-1">
+    <div class="row g-4">
         <div class="col-lg-7">
             <div class="card pv-card h-100">
                 <div class="card-body p-4">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="pv-vet-avatar pv-vet-avatar-lg">@v.FullName.Split(' ').Last()[..1]</div>
-                        <div>
-                            <h1 class="h3 mb-1">@v.FullName</h1>
-                            <div class="text-primary">@v.Specialty</div>
-                            <div class="small text-body-secondary"><i class="bi bi-hospital me-1"></i>@v.ClinicName</div>
-                        </div>
-                    </div>
-                    <p>@v.Biography</p>
+                    <h2 class="h5 mb-3">Hakkında</h2>
+                    <p>@(string.IsNullOrWhiteSpace(v.Biography) ? "Biyografi eklenmemiş." : v.Biography)</p>
                     <h2 class="h6 mt-4">Verdiği hizmetler</h2>
                     <ul class="list-group list-group-flush">
                         @foreach (var s in v.Services)
                         {
-                            <li class="list-group-item d-flex justify-content-between px-0">
+                            <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
                                 <span>@s.Name <span class="small text-body-secondary">· @s.Duration dk</span></span>
                                 <span class="fw-semibold">@s.Price.ToString("C2")</span>
                             </li>
@@ -35,26 +56,44 @@
         <div class="col-lg-5">
             <div class="card pv-card h-100">
                 <div class="card-body p-4">
-                    <h2 class="h5 mb-3"><i class="bi bi-clock me-2 text-primary"></i>Haftalık çalışma saatleri</h2>
-                    @if (Model.Availabilities.Count == 0)
+                    <h2 class="h5 mb-3"><i class="bi bi-clock me-2 text-caramel" aria-hidden="true"></i>Haftalık çalışma saatleri</h2>
+                    @if (Model.Detail.Availabilities.Count == 0)
                     {
                         <p class="text-body-secondary">Çalışma saati tanımlanmamış.</p>
                     }
                     else
                     {
                         <ul class="list-unstyled d-grid gap-2">
-                            @foreach (var day in Model.Availabilities.GroupBy(a => a.DayName))
+                            @foreach (var day in Model.Detail.Availabilities.GroupBy(a => a.DayName))
                             {
-                                <li class="d-flex justify-content-between">
+                                <li class="d-flex justify-content-between border-bottom pb-2">
                                     <span class="fw-semibold">@day.Key</span>
-                                    <span>@string.Join(", ", day.Select(a => $"{a.StartTime:HH\\:mm}-{a.EndTime:HH\\:mm}"))</span>
+                                    <span>@string.Join(", ", day.Select(a => $"{a.StartTime:HH\\:mm}–{a.EndTime:HH\\:mm}"))</span>
                                 </li>
                             }
                         </ul>
                     }
-                    <a asp-controller="Panel" asp-action="Index" class="btn btn-primary rounded-pill w-100 mt-3"><i class="bi bi-calendar-plus me-1"></i>Randevu al</a>
+                    <a asp-area="Member" asp-controller="Appointments" asp-action="Create" class="btn btn-primary rounded-pill w-100 mt-3"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Randevu al</a>
                 </div>
             </div>
         </div>
     </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-5 mb-3" id="hekim-yorumlari">
+        <h2 class="h4 mb-0">Hasta sahiplerinin yorumları</h2>
+        <a asp-controller="Reviews" asp-action="Index" asp-route-hekim="@v.Id" class="small">Tümünü gör <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    @if (Model.Reviews.Count == 0)
+    {
+        <div class="card pv-card pv-empty"><i class="bi bi-chat-square-heart" aria-hidden="true"></i><p class="mb-0">Bu hekim için henüz yorum yok.</p></div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var r in Model.Reviews)
+            {
+                <div class="col-md-6 col-lg-4"><partial name="_ReviewCard" model="r" /></div>
+            }
+        </div>
+    }
 </section>

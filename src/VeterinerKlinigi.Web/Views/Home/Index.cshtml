@@ -1,39 +1,96 @@
 ﻿@model HomeViewModel
 @{
-    ViewData["Title"] = "Ana Sayfa";
+    ViewData["Title"] = "Online veteriner randevusu";
+    ViewData["Description"] = "PatiVet Sakarya veteriner kliniği: uzman hekimlerden online randevu alın, aşı takvimini ve muayene geçmişini tek yerden takip edin."
+        + (Model.ReviewSummary.Count > 0 ? $" Müşteri puanımız 5 üzerinden {Model.ReviewSummary.Average:0.0}." : "");
+    var summary = Model.ReviewSummary;
+    var request = Context.Request;
+    var baseUrl = $"{request.Scheme}://{request.Host}";
+    var mainClinic = Model.Clinics.FirstOrDefault();
 }
 
-@* ===================== HERO (karşılama) BÖLÜMÜ ===================== *@
-<section class="pv-hero">
+@section Head {
+    @* Arama motorları için yapılandırılmış veri (schema.org): klinik bilgisi ve ortalama müşteri puanı. *@
+    @if (mainClinic is not null)
+    {
+        var schema = new Dictionary<string, object?>
+        {
+            ["@context"] = "https://schema.org",
+            ["@type"] = "VeterinaryCare",
+            ["name"] = "PatiVet Veteriner Kliniği",
+            ["url"] = baseUrl + "/",
+            ["image"] = baseUrl + PhotoCatalog.Hero.Url,
+            ["telephone"] = mainClinic.Phone,
+            ["address"] = new Dictionary<string, object?> { ["@type"] = "PostalAddress", ["streetAddress"] = mainClinic.Address, ["addressRegion"] = "Sakarya", ["addressCountry"] = "TR" },
+            ["openingHours"] = $"Mo-Su {mainClinic.OpeningTime:HH\\:mm}-{mainClinic.ClosingTime:HH\\:mm}",
+            ["aggregateRating"] = summary.Count == 0 ? null : new Dictionary<string, object?>
+            {
+                ["@type"] = "AggregateRating",
+                ["ratingValue"] = summary.Average,
+                ["reviewCount"] = summary.Count,
+                ["bestRating"] = 5
+            }
+        };
+        <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(schema, new System.Text.Json.JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull }))</script>
+    }
+}
+
+@* ===================== HERO (karşılama) ===================== *@
+<section class="pv-hero" aria-labelledby="pvHeroTitle">
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6">
-                <span class="badge rounded-pill pv-badge mb-3">
-                    <i class="bi bi-heart-pulse me-1"></i>Dostlarınızın sağlığı bizim önceliğimiz
-                </span>
-                <h1 class="display-5 fw-bold mb-3">
-                    Veteriner randevunuzu <span class="text-primary">birkaç tıkla</span> alın
-                </h1>
+                <span class="pv-eyebrow">Sakarya · Serdivan & Adapazarı</span>
+                <h1 id="pvHeroTitle" class="mb-4">Dostunuzun sağlığı, <em>güvenilir</em> ellerde.</h1>
                 <p class="lead text-body-secondary mb-4">
-                    PatiVet ile evcil hayvanlarınızın aşı takvimini takip edin, uzman hekimlerimizden
-                    size en uygun saatte randevu alın ve tüm muayene geçmişine tek yerden ulaşın.
+                    Uzman veteriner hekimlerimizden size uygun saatte online randevu alın; aşı takvimini, muayene notlarını
+                    ve tüm sağlık geçmişini tek bir yerden takip edin.
                 </p>
-                <div class="d-flex flex-wrap gap-2">
-                    <a asp-controller="Panel" asp-action="Index" class="btn btn-primary btn-lg rounded-pill px-4">
-                        <i class="bi bi-calendar-plus me-2"></i>Randevu al
+                <div class="d-flex flex-wrap gap-2 mb-5">
+                    <a asp-area="Member" asp-controller="Appointments" asp-action="Create" class="btn btn-primary btn-lg rounded-pill px-4">
+                        <i class="bi bi-calendar-plus me-2" aria-hidden="true"></i>Randevu al
                     </a>
-                    <a href="#ozellikler" class="btn btn-outline-primary btn-lg rounded-pill px-4">
-                        <i class="bi bi-arrow-down-circle me-2"></i>Neler sunuyoruz?
+                    <a asp-controller="Catalog" asp-action="Veterinarians" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+                        Hekimlerimizi tanıyın
                     </a>
                 </div>
+                <dl class="row pv-hero-stats g-3 mb-0">
+                    <div class="col-4">
+                        <dt class="pv-hero-stat-value">@Model.VeterinarianCount</dt>
+                        <dd class="pv-hero-stat-label mb-0">Uzman hekim</dd>
+                    </div>
+                    <div class="col-4">
+                        <dt class="pv-hero-stat-value">@Model.ServiceCount</dt>
+                        <dd class="pv-hero-stat-label mb-0">Hizmet</dd>
+                    </div>
+                    <div class="col-4">
+                        <dt class="pv-hero-stat-value">@(summary.Count > 0 ? summary.Average.ToString("0.0") : "—")</dt>
+                        <dd class="pv-hero-stat-label mb-0">Müşteri puanı</dd>
+                    </div>
+                </dl>
             </div>
             <div class="col-lg-6">
-                <div class="pv-hero-visual mx-auto">
-                    <img src="~/img/pativet-logo.svg" alt="PatiVet logosu" class="pv-hero-logo" />
-                    <span class="pv-float pv-float-1"><i class="bi bi-calendar2-check"></i></span>
-                    <span class="pv-float pv-float-2"><i class="bi bi-capsule"></i></span>
-                    <span class="pv-float pv-float-3"><i class="bi bi-clipboard2-pulse"></i></span>
-                    <span class="pv-float pv-float-4"><i class="bi bi-shield-check"></i></span>
+                <div class="position-relative mx-auto pv-hero-figure">
+                    <div class="pv-hero-photo">
+                        <img src="@PhotoCatalog.Hero.Url" alt="@PhotoCatalog.Hero.Alt" width="1920" height="1282" fetchpriority="high" />
+                    </div>
+                    @if (summary.Count > 0)
+                    {
+                        <a class="pv-hero-card pv-hero-card-rating text-decoration-none" asp-controller="Reviews" asp-action="Index">
+                            <span class="pv-icon pv-icon-caramel"><i class="bi bi-star-fill" aria-hidden="true"></i></span>
+                            <span>
+                                <strong class="d-block">@summary.Average.ToString("0.0") / 5</strong>
+                                <small class="text-body-secondary">@summary.Count gerçek müşteri yorumu</small>
+                            </span>
+                        </a>
+                    }
+                    <div class="pv-hero-card pv-hero-card-next d-none d-sm-flex">
+                        <span class="pv-icon pv-icon-navy"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span>
+                        <span>
+                            <strong class="d-block">Sadece boş saatler</strong>
+                            <small class="text-body-secondary">Çakışmasız online randevu</small>
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -41,83 +98,38 @@
 </section>
 
 @* ===================== ÖZELLİKLER ===================== *@
-<section id="ozellikler" class="container py-5">
-    <div class="text-center mb-5">
-        <h2 class="fw-bold">Neler sunuyoruz?</h2>
-        <p class="text-body-secondary">Hayvan sahipleri, veteriner hekimler ve klinik yönetimi için tek platform</p>
-    </div>
+<section class="pv-section" aria-labelledby="pvFeaturesTitle">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-end mb-5">
+            <div class="col-lg-6">
+                <span class="pv-eyebrow">Neden PatiVet?</span>
+                <h2 id="pvFeaturesTitle" class="mb-0">Klinikte de, telefonunuzda da yanınızdayız</h2>
+            </div>
+            <div class="col-lg-6">
+                <p class="text-body-secondary mb-0">Hayvan sahipleri, veteriner hekimler ve klinik ekibi aynı sistemi kullanır. Randevudan muayene notuna kadar her adım kayıt altındadır.</p>
+            </div>
+        </div>
 
-    <div class="row g-4">
-        <div class="col-md-6 col-lg-4">
-            <div class="card pv-card h-100">
-                <div class="card-body">
-                    <div class="pv-icon pv-icon-green mb-3"><i class="bi bi-calendar2-check"></i></div>
-                    <h5 class="card-title">Online randevu</h5>
-                    <p class="card-text text-body-secondary">
-                        Hizmeti ve hekimi seçin, sadece gerçekten boş olan saatleri görün.
-                        Hizmet süresine göre çakışan randevular otomatik olarak engellenir.
-                    </p>
-                </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3 pv-reveal">
+                <div class="pv-icon pv-icon-navy mb-3"><i class="bi bi-calendar2-check" aria-hidden="true"></i></div>
+                <h3 class="h5">Online randevu</h3>
+                <p class="text-body-secondary mb-0">Hizmet süresi ve hekim müsaitliği hesaplanır; çakışan saatler hiç gösterilmez.</p>
             </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="card pv-card h-100">
-                <div class="card-body">
-                    <div class="pv-icon pv-icon-peach mb-3"><i class="bi bi-capsule"></i></div>
-                    <h5 class="card-title">Aşı takvimi</h5>
-                    <p class="card-text text-body-secondary">
-                        Yapılan aşılar ve bir sonraki doz tarihleri her evcil hayvan için ayrı ayrı tutulur;
-                        yaklaşan aşılar panelinizde görünür.
-                    </p>
-                </div>
+            <div class="col-md-6 col-lg-3 pv-reveal">
+                <div class="pv-icon pv-icon-caramel mb-3"><i class="bi bi-capsule" aria-hidden="true"></i></div>
+                <h3 class="h5">Aşı takvimi</h3>
+                <p class="text-body-secondary mb-0">Yapılan aşılar ve sonraki doz tarihleri her dostunuz için ayrı ayrı izlenir.</p>
             </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="card pv-card h-100">
-                <div class="card-body">
-                    <div class="pv-icon pv-icon-sky mb-3"><i class="bi bi-hospital"></i></div>
-                    <h5 class="card-title">Uzman hekimler</h5>
-                    <p class="card-text text-body-secondary">
-                        Küçük hayvan, egzotik hayvan, cerrahi ve dermatoloji gibi uzmanlık alanlarına
-                        göre hekiminizi seçin.
-                    </p>
-                </div>
+            <div class="col-md-6 col-lg-3 pv-reveal">
+                <div class="pv-icon pv-icon-slate mb-3"><i class="bi bi-journal-medical" aria-hidden="true"></i></div>
+                <h3 class="h5">Muayene geçmişi</h3>
+                <p class="text-body-secondary mb-0">Hekimin girdiği tanı ve tedavi notları sağlık geçmişinde saklanır.</p>
             </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="card pv-card h-100">
-                <div class="card-body">
-                    <div class="pv-icon pv-icon-lavender mb-3"><i class="bi bi-clipboard2-pulse"></i></div>
-                    <h5 class="card-title">Muayene geçmişi</h5>
-                    <p class="card-text text-body-secondary">
-                        Her tamamlanan randevudan sonra hekimin girdiği tanı ve tedavi notları
-                        evcil hayvanınızın sağlık geçmişinde saklanır.
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="card pv-card h-100">
-                <div class="card-body">
-                    <div class="pv-icon pv-icon-green mb-3"><i class="bi bi-shield-check"></i></div>
-                    <h5 class="card-title">Güvenli hesap</h5>
-                    <p class="card-text text-body-secondary">
-                        Her kullanıcı yalnızca kendi verisini görür. Parolalar şifrelenmiş (hash) olarak
-                        saklanır, tüm formlar sahte isteklere karşı korunur.
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6 col-lg-4">
-            <div class="card pv-card h-100">
-                <div class="card-body">
-                    <div class="pv-icon pv-icon-peach mb-3"><i class="bi bi-robot"></i></div>
-                    <h5 class="card-title">Yapay zekâ asistanı</h5>
-                    <p class="card-text text-body-secondary">
-                        MCP sunucusu sayesinde bir yapay zekâ asistanına
-                        <em>"Pamuk'un bir sonraki aşısı ne zaman?"</em> diye sorabilirsiniz.
-                    </p>
-                </div>
+            <div class="col-md-6 col-lg-3 pv-reveal">
+                <div class="pv-icon pv-icon-sand mb-3"><i class="bi bi-bell" aria-hidden="true"></i></div>
+                <h3 class="h5">Anında bildirim</h3>
+                <p class="text-body-secondary mb-0">Randevu onayı ve durum değişiklikleri panelinizdeki zil simgesine düşer.</p>
             </div>
         </div>
     </div>
@@ -126,30 +138,32 @@
 @* ===================== HİZMETLER (veritabanından) ===================== *@
 @if (Model.Services.Count > 0)
 {
-    <section class="container pb-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-            <div>
-                <h2 class="fw-bold mb-1">Hizmetlerimiz</h2>
-                <p class="text-body-secondary mb-0">Süre ve ücretleriyle birlikte</p>
+    <section class="pv-soft-section pv-section" aria-labelledby="pvServicesTitle">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <span class="pv-eyebrow">Hizmetlerimiz</span>
+                    <h2 id="pvServicesTitle" class="mb-0">Süresi ve ücreti belli hizmetler</h2>
+                </div>
+                <a asp-controller="Catalog" asp-action="Services" class="btn btn-outline-primary rounded-pill">Tüm hizmetler <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
-            <a asp-controller="Catalog" asp-action="Services" class="btn btn-outline-primary rounded-pill">Tümünü gör <i class="bi bi-arrow-right"></i></a>
-        </div>
-        <div class="row g-3">
-            @foreach (var s in Model.Services)
-            {
-                <div class="col-sm-6 col-lg-4">
-                    <div class="card pv-card h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start gap-2">
-                                <h5 class="card-title mb-1">@s.Name</h5>
-                                <span class="badge pv-badge">@s.Price.ToString("C0")</span>
+            <div class="row g-3">
+                @foreach (var s in Model.Services)
+                {
+                    <div class="col-sm-6 col-lg-4 pv-reveal">
+                        <div class="card pv-card h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <h3 class="h5 mb-0">@s.Name</h3>
+                                    <span class="badge pv-badge">@s.Price.ToString("C0")</span>
+                                </div>
+                                <p class="small text-body-secondary mb-3">@s.Description</p>
+                                <span class="small fw-semibold"><i class="bi bi-clock me-1" aria-hidden="true"></i>@s.Duration dakika</span>
                             </div>
-                            <p class="small text-body-secondary mb-2">@s.Description</p>
-                            <span class="small"><i class="bi bi-clock me-1"></i>@s.Duration dakika</span>
                         </div>
                     </div>
-                </div>
-            }
+                }
+            </div>
         </div>
     </section>
 }
@@ -157,60 +171,173 @@
 @* ===================== VETERİNERLER (veritabanından) ===================== *@
 @if (Model.Veterinarians.Count > 0)
 {
-    <section class="container pb-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-            <div>
-                <h2 class="fw-bold mb-1">Veteriner hekimlerimiz</h2>
-                <p class="text-body-secondary mb-0">Uzmanlık alanlarına göre hekiminizi seçin</p>
+    <section class="pv-section" aria-labelledby="pvVetsTitle">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <span class="pv-eyebrow">Ekibimiz</span>
+                    <h2 id="pvVetsTitle" class="mb-0">Veteriner hekimlerimiz</h2>
+                </div>
+                <a asp-controller="Catalog" asp-action="Veterinarians" class="btn btn-outline-primary rounded-pill">Tüm hekimler <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
-            <a asp-controller="Catalog" asp-action="Veterinarians" class="btn btn-outline-primary rounded-pill">Tümünü gör <i class="bi bi-arrow-right"></i></a>
-        </div>
-        <div class="row g-3">
-            @foreach (var v in Model.Veterinarians)
-            {
-                <div class="col-sm-6 col-lg-3">
-                    <div class="card pv-card h-100 text-center">
-                        <div class="card-body">
-                            <div class="pv-vet-avatar mx-auto mb-3">@v.FullName.Split(' ').Last()[..1]</div>
-                            <h6 class="mb-1">@v.FullName</h6>
-                            <div class="small text-primary mb-1">@v.Specialty</div>
-                            <div class="small text-body-secondary">@v.ClinicName</div>
-                            <a asp-controller="Catalog" asp-action="VeterinarianDetail" asp-route-id="@v.Id" class="stretched-link" aria-label="@v.FullName"></a>
+            <div class="row g-3">
+                @foreach (var v in Model.Veterinarians)
+                {
+                    Model.VeterinarianRatings.TryGetValue(v.Id, out var rating);
+                    <div class="col-sm-6 col-lg-3 pv-reveal">
+                        <div class="card pv-card h-100 text-center">
+                            <div class="card-body p-4">
+                                <div class="pv-vet-avatar mx-auto mb-3" aria-hidden="true">@DisplayText.Initial(v.FullName)</div>
+                                <h3 class="h6 mb-1">@v.FullName</h3>
+                                <div class="small text-caramel fw-semibold mb-1">@v.Specialty</div>
+                                <div class="small text-body-secondary mb-2">@v.ClinicName</div>
+                                @if (rating is not null)
+                                {
+                                    <div class="small"><partial name="_Stars" model="rating.Average" /> <span class="text-body-secondary">(@rating.Count)</span></div>
+                                }
+                                <a asp-controller="Catalog" asp-action="VeterinarianDetail" asp-route-id="@v.Id" class="stretched-link" aria-label="@v.FullName profilini görüntüle"></a>
+                            </div>
                         </div>
                     </div>
-                </div>
-            }
+                }
+            </div>
         </div>
     </section>
 }
 
-@* ===================== NASIL ÇALIŞIR? ===================== *@
-<section class="pv-soft-section py-5">
+@* ===================== MÜŞTERİ YORUMLARI (veritabanından) ===================== *@
+<section class="pv-soft-section pv-section" aria-labelledby="pvReviewsTitle">
     <div class="container">
-        <div class="text-center mb-5">
-            <h2 class="fw-bold">Nasıl çalışır?</h2>
-            <p class="text-body-secondary">Dört adımda randevunuz hazır</p>
+        <div class="row g-4 g-lg-5 align-items-center mb-4">
+            <div class="col-lg-7">
+                <span class="pv-eyebrow">Müşteri yorumları</span>
+                <h2 id="pvReviewsTitle" class="mb-2">Hayvan sahipleri bizi anlatıyor</h2>
+                <p class="text-body-secondary mb-0">Her yorum, sistemimize kayıtlı gerçek bir üyeye aittir.</p>
+            </div>
+            <div class="col-lg-5 d-flex justify-content-lg-end align-items-center gap-3">
+                @if (summary.Count > 0)
+                {
+                    <span class="pv-rating-value">@summary.Average.ToString("0.0")</span>
+                    <span>
+                        <partial name="_Stars" model="summary.Average" />
+                        <span class="d-block small text-body-secondary">@summary.Count yorumun ortalaması</span>
+                    </span>
+                }
+            </div>
         </div>
-        <div class="row g-4 text-center">
-            <div class="col-6 col-lg-3">
-                <div class="pv-step">1</div>
-                <h6 class="mt-3 mb-1">Üye olun</h6>
-                <p class="small text-body-secondary mb-0">Ücretsiz hesabınızı oluşturun.</p>
+
+        @if (Model.Reviews.Count == 0)
+        {
+            <div class="card pv-card pv-empty"><i class="bi bi-chat-square-heart" aria-hidden="true"></i><p class="mb-0">Henüz yorum yok. İlk yorumu siz yazın!</p></div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var r in Model.Reviews)
+                {
+                    <div class="col-md-6 col-lg-4 pv-reveal"><partial name="_ReviewCard" model="r" /></div>
+                }
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="pv-step">2</div>
-                <h6 class="mt-3 mb-1">Dostunuzu ekleyin</h6>
-                <p class="small text-body-secondary mb-0">Tür, ırk, doğum tarihi ve kilosunu girin.</p>
+        }
+
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            <a asp-controller="Reviews" asp-action="Index" class="btn btn-primary rounded-pill px-4">Tüm yorumları gör</a>
+            <a asp-controller="Reviews" asp-action="Index" asp-fragment="yorum-yaz" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Yorum yaz</a>
+        </div>
+    </div>
+</section>
+
+@* ===================== GALERİ ÖNİZLEME ===================== *@
+<section class="pv-section" aria-labelledby="pvGalleryTitle">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="pv-eyebrow">Galeri</span>
+                <h2 id="pvGalleryTitle" class="mb-0">Kliniğimizden kareler</h2>
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="pv-step">3</div>
-                <h6 class="mt-3 mb-1">Hizmet ve saat seçin</h6>
-                <p class="small text-body-secondary mb-0">Sadece boş saatler listelenir.</p>
+            <a asp-controller="Home" asp-action="Gallery" class="btn btn-outline-primary rounded-pill">Galeriye git <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="pv-gallery">
+            @foreach (var (photo, layout) in PhotoCatalog.Gallery.Take(6))
+            {
+                <a class="pv-gallery-item @layout" asp-controller="Home" asp-action="Gallery">
+                    <img src="@photo.Url" alt="@photo.Alt" loading="lazy" />
+                    <figcaption>@photo.Caption</figcaption>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@* ===================== NASIL ÇALIŞIR? ===================== *@
+<section class="pv-soft-section pv-section" aria-labelledby="pvStepsTitle">
+    <div class="container">
+        <div class="text-center mb-5 mx-auto pv-section-head">
+            <span class="pv-eyebrow">Nasıl çalışır?</span>
+            <h2 id="pvStepsTitle">Dört adımda randevunuz hazır</h2>
+        </div>
+        <ol class="row g-4 text-center list-unstyled mb-0">
+            <li class="col-6 col-lg-3">
+                <div class="pv-step" aria-hidden="true">1</div>
+                <h3 class="h6 mt-3 mb-1">Üye olun</h3>
+                <p class="small text-body-secondary mb-0">Ücretsiz hesabınızı bir dakikada oluşturun.</p>
+            </li>
+            <li class="col-6 col-lg-3">
+                <div class="pv-step" aria-hidden="true">2</div>
+                <h3 class="h6 mt-3 mb-1">Dostunuzu ekleyin</h3>
+                <p class="small text-body-secondary mb-0">Tür, ırk, doğum tarihi, kilo ve fotoğraf.</p>
+            </li>
+            <li class="col-6 col-lg-3">
+                <div class="pv-step" aria-hidden="true">3</div>
+                <h3 class="h6 mt-3 mb-1">Hizmet ve saat seçin</h3>
+                <p class="small text-body-secondary mb-0">Sadece gerçekten boş saatler listelenir.</p>
+            </li>
+            <li class="col-6 col-lg-3">
+                <div class="pv-step" aria-hidden="true">4</div>
+                <h3 class="h6 mt-3 mb-1">Onayı takip edin</h3>
+                <p class="small text-body-secondary mb-0">Hekim onayladığında bildirim alırsınız.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+@* ===================== SSS ÖNİZLEME + ÇAĞRI ===================== *@
+<section class="pv-section" aria-labelledby="pvFaqTitle">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-5">
+                <span class="pv-eyebrow">Sıkça sorulanlar</span>
+                <h2 id="pvFaqTitle">Aklınıza takılanlar</h2>
+                <p class="text-body-secondary">Randevu, aşı takvimi ve hesabınızla ilgili en çok sorulan soruların cevapları.</p>
+                <a asp-controller="Home" asp-action="Faq" class="btn btn-outline-primary rounded-pill">Tüm sorular <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </div>
-            <div class="col-6 col-lg-3">
-                <div class="pv-step">4</div>
-                <h6 class="mt-3 mb-1">Onayı takip edin</h6>
-                <p class="small text-body-secondary mb-0">Hekiminiz onayladığında panelinizde görün.</p>
+            <div class="col-lg-7">
+                <div class="accordion pv-faq" id="pvHomeFaq">
+                    @{ var i = 0; }
+                    @foreach (var item in FaqCatalog.Items.Take(4))
+                    {
+                        i++;
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pvHomeFaq@(i)" aria-expanded="false" aria-controls="pvHomeFaq@(i)">@item.Question</button>
+                            </h3>
+                            <div id="pvHomeFaq@(i)" class="accordion-collapse collapse" data-bs-parent="#pvHomeFaq">
+                                <div class="accordion-body">@item.Answer</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="pv-cta mt-5 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+            <div>
+                <h2 class="h3 mb-2">Dostunuz için randevu almaya hazır mısınız?</h2>
+                <p class="mb-0">Üyelik ücretsizdir. İlk randevunuzu birkaç dakika içinde oluşturabilirsiniz.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-area="Member" asp-controller="Appointments" asp-action="Create" class="btn btn-caramel btn-lg rounded-pill px-4">Randevu al</a>
+                <a asp-controller="Home" asp-action="Contact" class="btn btn-outline-light btn-lg rounded-pill px-4">Bize ulaşın</a>
             </div>
         </div>
     </div>

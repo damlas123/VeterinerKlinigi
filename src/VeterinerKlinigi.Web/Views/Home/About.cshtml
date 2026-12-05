@@ -1,63 +1,94 @@
 @model List<ClinicDto>
 @{
     ViewData["Title"] = "Hakkımızda";
+    ViewData["Description"] = "PatiVet; kedi, köpek, kuş, tavşan ve egzotik hayvanlar için koruyucu hekimlik, aşılama, cerrahi ve dermatoloji hizmeti veren Sakarya'daki veteriner klinikleri.";
 }
 
-<section class="pv-hero py-5">
+<section class="pv-page-head">
     <div class="container">
-        <span class="badge rounded-pill pv-badge mb-3"><i class="bi bi-info-circle me-1"></i>Hakkımızda</span>
-        <h1 class="display-6 fw-bold">Dostlarınız için modern veteriner hekimliği</h1>
-        <p class="lead text-body-secondary col-lg-8 mb-0">
-            PatiVet; kedi, köpek, kuş, tavşan ve egzotik hayvanlar için koruyucu hekimlik, aşılama, cerrahi,
-            dermatoloji ve bakım hizmetleri sunan veteriner klinikleri ağıdır. Online randevu sistemi sayesinde
-            hekiminizi ve size uygun saati birkaç tıklamayla seçebilir, evcil hayvanınızın tüm sağlık geçmişine
-            tek yerden ulaşabilirsiniz.
+        <nav aria-label="Sayfa konumu">
+            <ol class="breadcrumb pv-breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Ana sayfa</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Hakkımızda</li>
+            </ol>
+        </nav>
+        <span class="pv-eyebrow">Hakkımızda</span>
+        <h1 class="mb-2">Dostlarınız için modern veteriner hekimliği</h1>
+        <p class="lead mb-0">
+            PatiVet; kedi, köpek, kuş, tavşan ve egzotik hayvanlar için koruyucu hekimlik, aşılama, cerrahi, dermatoloji ve
+            bakım hizmetleri sunan bir veteriner klinikleri ağıdır.
         </p>
     </div>
 </section>
 
-<section class="container py-5">
-    <div class="row g-4 mb-5">
-        <div class="col-md-4">
-            <div class="card pv-card h-100"><div class="card-body">
-                <div class="pv-icon pv-icon-green mb-3"><i class="bi bi-heart-pulse"></i></div>
-                <h5>Misyonumuz</h5>
-                <p class="text-body-secondary mb-0">Evcil hayvanların sağlıklı ve uzun bir yaşam sürmesi için erişilebilir, şeffaf ve güvenilir veteriner hizmeti sunmak.</p>
-            </div></div>
+<section class="container pv-section">
+    <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-6">
+            <figure class="mb-0">
+                <div class="pv-hero-photo pv-photo-43">
+                    <img src="@PhotoCatalog.CatExam.Url" alt="@PhotoCatalog.CatExam.Alt" loading="lazy" />
+                </div>
+                <figcaption class="pv-photo-caption mt-2">Fotoğraf: @PhotoCatalog.CatExam.Author (@PhotoCatalog.CatExam.License)</figcaption>
+            </figure>
         </div>
-        <div class="col-md-4">
-            <div class="card pv-card h-100"><div class="card-body">
-                <div class="pv-icon pv-icon-sky mb-3"><i class="bi bi-clipboard2-pulse"></i></div>
-                <h5>Kayıtlı sağlık geçmişi</h5>
-                <p class="text-body-secondary mb-0">Her muayene ve aşı kaydı dijital olarak saklanır; hekiminiz geçmişe tek tıkla ulaşır.</p>
-            </div></div>
-        </div>
-        <div class="col-md-4">
-            <div class="card pv-card h-100"><div class="card-body">
-                <div class="pv-icon pv-icon-lavender mb-3"><i class="bi bi-shield-check"></i></div>
-                <h5>Güvenli altyapı</h5>
-                <p class="text-body-secondary mb-0">Kişisel verileriniz rol bazlı yetkilendirme ile korunur; her kullanıcı yalnızca kendi kayıtlarını görür.</p>
-            </div></div>
-        </div>
-    </div>
-
-    <h2 class="fw-bold mb-4">Kliniklerimiz</h2>
-    <div class="row g-4">
-        @foreach (var c in Model)
-        {
-            <div class="col-md-6">
-                <div class="card pv-card h-100">
-                    <div class="card-body">
-                        <h5 class="mb-1">@c.Name</h5>
-                        <p class="text-body-secondary small">@c.Description</p>
-                        <div class="d-flex flex-wrap gap-3 small">
-                            <span><i class="bi bi-person-badge me-1 text-primary"></i>@c.VeterinarianCount veteriner</span>
-                            <span><i class="bi bi-clipboard2-pulse me-1 text-primary"></i>@c.ServiceCount hizmet</span>
-                            <span><i class="bi bi-clock me-1 text-primary"></i>@c.OpeningTime.ToString("HH:mm") - @c.ClosingTime.ToString("HH:mm")</span>
-                        </div>
+        <div class="col-lg-6">
+            <span class="pv-eyebrow">Yaklaşımımız</span>
+            <h2>Sakin bir muayene, şeffaf bir süreç</h2>
+            <p class="text-body-secondary">
+                Online randevu sistemimiz sayesinde hekiminizi ve size uygun saati birkaç tıklamayla seçebilir, bekleme süresini en aza indirebilirsiniz.
+                Muayene sonrası hekiminizin notları ve aşı kayıtları dijital olarak saklanır; evcil hayvanınızın tüm sağlık geçmişine tek yerden ulaşırsınız.
+            </p>
+            <div class="row g-3 mt-2">
+                <div class="col-sm-6">
+                    <div class="d-flex gap-3">
+                        <div class="pv-icon pv-icon-navy"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div>
+                        <div><h3 class="h6 mb-1">Misyonumuz</h3><p class="small text-body-secondary mb-0">Erişilebilir, şeffaf ve güvenilir veteriner hizmeti.</p></div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="d-flex gap-3">
+                        <div class="pv-icon pv-icon-caramel"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i></div>
+                        <div><h3 class="h6 mb-1">Kayıtlı geçmiş</h3><p class="small text-body-secondary mb-0">Her muayene ve aşı dijital olarak saklanır.</p></div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="d-flex gap-3">
+                        <div class="pv-icon pv-icon-slate"><i class="bi bi-shield-check" aria-hidden="true"></i></div>
+                        <div><h3 class="h6 mb-1">Güvenli altyapı</h3><p class="small text-body-secondary mb-0">Rol bazlı yetki: herkes yalnızca kendi kaydını görür.</p></div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="d-flex gap-3">
+                        <div class="pv-icon pv-icon-sand"><i class="bi bi-chat-heart" aria-hidden="true"></i></div>
+                        <div><h3 class="h6 mb-1">Geri bildirime açığız</h3><p class="small text-body-secondary mb-0"><a asp-controller="Reviews" asp-action="Index">Müşteri yorumlarını</a> okuyun.</p></div>
                     </div>
                 </div>
             </div>
-        }
+        </div>
+    </div>
+</section>
+
+<section class="pv-soft-section pv-section" aria-labelledby="pvClinicsTitle">
+    <div class="container">
+        <span class="pv-eyebrow">Kliniklerimiz</span>
+        <h2 id="pvClinicsTitle" class="mb-4">Size en yakın şubemiz</h2>
+        <div class="row g-4">
+            @foreach (var c in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card pv-card h-100">
+                        <div class="card-body p-4">
+                            <h3 class="h5 mb-1">@c.Name</h3>
+                            <p class="text-body-secondary small">@c.Description</p>
+                            <div class="d-flex flex-wrap gap-3 small fw-semibold">
+                                <span><i class="bi bi-person-badge me-1 text-caramel" aria-hidden="true"></i>@c.VeterinarianCount veteriner</span>
+                                <span><i class="bi bi-clipboard2-pulse me-1 text-caramel" aria-hidden="true"></i>@c.ServiceCount hizmet</span>
+                                <span><i class="bi bi-clock me-1 text-caramel" aria-hidden="true"></i>@c.OpeningTime.ToString("HH:mm")–@c.ClosingTime.ToString("HH:mm")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
     </div>
 </section>

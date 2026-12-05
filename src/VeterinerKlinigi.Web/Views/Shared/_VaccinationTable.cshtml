@@ -16,7 +16,7 @@
 @if (list.Count == 0)
 {
     <div class="pv-empty py-4">
-        <i class="bi bi-capsule"></i>
+        <i class="bi bi-capsule" aria-hidden="true"></i>
         <p class="mb-0">Henüz aşı kaydı yok.</p>
     </div>
 }
@@ -26,7 +26,7 @@ else
     {
         <div class="pv-table-tools mb-3">
             <div class="pv-search">
-                <i class="bi bi-search"></i>
+                <i class="bi bi-search" aria-hidden="true"></i>
                 <input type="search" class="form-control" placeholder="Listede ara (hayvan, aşı adı)" aria-label="Listede ara" data-table-search="#@tableId" />
             </div>
         </div>
@@ -72,12 +72,12 @@ else
                             <td class="text-end text-nowrap">
                                 @if (isAdminPanel || (myVetId is not null && v.VeterinarianId == myVetId))
                                 {
-                                    <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="Düzenle"><i class="bi bi-pencil"></i></a>
-                                    <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger rounded-pill" title="Sil"><i class="bi bi-trash"></i></a>
+                                    <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                    <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger rounded-pill" title="Sil" aria-label="Sil"><i class="bi bi-trash" aria-hidden="true"></i></a>
                                 }
                                 else
                                 {
-                                    <span class="small text-body-secondary" title="Başka bir hekimin kaydı; sadece kaydı giren hekim veya yönetici değiştirebilir."><i class="bi bi-lock"></i></span>
+                                    <span class="small text-body-secondary" title="Başka bir hekimin kaydı; sadece kaydı giren hekim veya yönetici değiştirebilir."><i class="bi bi-lock" aria-hidden="true"></i></span>
                                 }
                             </td>
                         }

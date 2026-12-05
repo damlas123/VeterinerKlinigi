@@ -1,28 +1,33 @@
-@model ServicesPageViewModel
+﻿@model ServicesPageViewModel
 @{
     ViewData["Title"] = "Hizmetlerimiz";
+    ViewData["Description"] = "PatiVet veteriner hizmetleri ve ücretleri: genel muayene, aşı, kısırlaştırma, diş taşı temizliği, dermatoloji, egzotik hayvan muayenesi.";
 }
 
-<section class="container py-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
-            <h1 class="fw-bold mb-1">Hizmetlerimiz</h1>
-            <p class="text-body-secondary mb-0">Tüm hizmetlerimizin süre ve ücret bilgileri</p>
-        </div>
-        <form method="get" class="d-flex gap-2">
-            <select name="clinicId" class="form-select" onchange="this.form.submit()">
-                <option value="">Tüm klinikler</option>
-                @foreach (var c in Model.Clinics)
-                {
-                    <option value="@c.Id" selected="@(c.Id == Model.ClinicId)">@c.Name</option>
-                }
-            </select>
-        </form>
+<section class="pv-page-head">
+    <div class="container">
+        <span class="pv-eyebrow">Hizmetlerimiz</span>
+        <h1 class="mb-2">Hizmetler ve ücretler</h1>
+        <p class="lead mb-0">Tüm hizmetlerimizin süre ve ücret bilgileri. Randevu alırken o anki ücret randevunuza kaydedilir.</p>
     </div>
+</section>
+
+<section class="container py-5">
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-2" data-auto-submit>
+        <label for="pvServiceClinic" class="form-label mb-0">Klinik:</label>
+        <select name="clinicId" id="pvServiceClinic" class="form-select w-auto rounded-pill">
+            <option value="">Tüm klinikler</option>
+            @foreach (var c in Model.Clinics)
+            {
+                <option value="@c.Id" selected="@(c.Id == Model.ClinicId)">@c.Name</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-light rounded-pill">Uygula</button></noscript>
+    </form>
 
     @foreach (var group in Model.Services.GroupBy(s => s.ClinicName))
     {
-        <h2 class="h5 mt-4 mb-3"><i class="bi bi-hospital me-2 text-primary"></i>@group.Key</h2>
+        <h2 class="h4 mt-4 mb-3"><i class="bi bi-hospital me-2 text-caramel" aria-hidden="true"></i>@group.Key</h2>
         <div class="row g-3">
             @foreach (var s in group)
             {
@@ -30,13 +35,13 @@
                     <div class="card pv-card h-100">
                         <div class="card-body">
                             <div class="d-flex justify-content-between gap-2">
-                                <h5 class="card-title">@s.Name</h5>
+                                <h3 class="h5 card-title">@s.Name</h3>
                                 <span class="fw-bold text-primary text-nowrap">@s.Price.ToString("C2")</span>
                             </div>
                             <p class="small text-body-secondary">@s.Description</p>
                             <div class="d-flex justify-content-between small">
-                                <span><i class="bi bi-clock me-1"></i>@s.Duration dakika</span>
-                                <a asp-action="Veterinarians" asp-route-serviceId="@s.Id">@s.VeterinarianCount hekim <i class="bi bi-chevron-right"></i></a>
+                                <span><i class="bi bi-clock me-1" aria-hidden="true"></i>@s.Duration dakika</span>
+                                <a asp-action="Veterinarians" asp-route-serviceId="@s.Id">@s.VeterinarianCount hekim <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </div>
@@ -47,6 +52,6 @@
 
     @if (Model.Services.Count == 0)
     {
-        <div class="pv-empty"><i class="bi bi-clipboard2-x"></i><p>Hizmet bulunamadı.</p></div>
+        <div class="pv-empty"><i class="bi bi-clipboard2-x" aria-hidden="true"></i><p>Hizmet bulunamadı.</p></div>
     }
 </section>

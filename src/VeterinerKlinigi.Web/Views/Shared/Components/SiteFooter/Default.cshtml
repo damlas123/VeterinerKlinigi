@@ -1,0 +1,76 @@
+@model SiteFooterViewModel
+@{
+    // Paylaşım bağlantıları: sitenin adresini sosyal medyada paylaşmak için (hesap gerektirmez).
+    var siteUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/";
+    var shareText = Uri.EscapeDataString("PatiVet veteriner kliniğinden online randevu alabilirsiniz: " + siteUrl);
+    var encodedUrl = Uri.EscapeDataString(siteUrl);
+}
+<footer class="pv-footer mt-auto" aria-labelledby="pvFooterTitle">
+    <div class="container py-5">
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-4">
+                <div class="pv-footer-brand mb-2" id="pvFooterTitle">Pati<span>Vet</span></div>
+                <p class="mb-3">Sakarya'da kedi, köpek, kuş, tavşan ve egzotik dostlarınız için online randevulu veteriner kliniği.</p>
+                @if (Model.Reviews.Count > 0)
+                {
+                    <a asp-area="" asp-controller="Reviews" asp-action="Index" class="d-inline-flex align-items-center gap-2 mb-3 text-decoration-none">
+                        <partial name="_Stars" model="Model.Reviews.Average" />
+                        <span><strong class="text-white">@Model.Reviews.Average.ToString("0.0")</strong> / 5 · @Model.Reviews.Count müşteri yorumu</span>
+                    </a>
+                }
+                <div class="pv-social" aria-label="Bizi paylaşın">
+                    <a href="https://wa.me/?text=@shareText" target="_blank" rel="noopener" aria-label="WhatsApp'ta paylaş"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+                    <a href="https://x.com/intent/post?text=@shareText" target="_blank" rel="noopener" aria-label="X'te paylaş"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u=@encodedUrl" target="_blank" rel="noopener" aria-label="Facebook'ta paylaş"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url=@encodedUrl" target="_blank" rel="noopener" aria-label="LinkedIn'de paylaş"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
+                    <a href="https://github.com/damlas123/VeterinerKlinigi" target="_blank" rel="noopener" aria-label="Projenin GitHub sayfası"><i class="bi bi-github" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h2>Kurumsal</h2>
+                <nav class="pv-footer-links" aria-label="Kurumsal">
+                    <a asp-area="" asp-controller="Home" asp-action="About">Hakkımızda</a>
+                    <a asp-area="" asp-controller="Catalog" asp-action="Veterinarians">Veterinerlerimiz</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Gallery">Galeri</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Contact">İletişim</a>
+                </nav>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h2>Hizmetler</h2>
+                <nav class="pv-footer-links" aria-label="Hizmetler">
+                    <a asp-area="" asp-controller="Catalog" asp-action="Services">Hizmetlerimiz</a>
+                    <a asp-area="Member" asp-controller="Appointments" asp-action="Create">Online randevu</a>
+                    <a asp-area="" asp-controller="Reviews" asp-action="Index">Müşteri yorumları</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Faq">Sıkça sorulan sorular</a>
+                </nav>
+            </div>
+            <div class="col-lg-4">
+                <h2>Kliniklerimiz</h2>
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                    @foreach (var c in Model.Clinics)
+                    {
+                        <li>
+                            <div class="fw-semibold text-white">@c.Name</div>
+                            <div class="small"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>@c.Address</div>
+                            <div class="small">
+                                <i class="bi bi-telephone me-1" aria-hidden="true"></i><a href="tel:@c.Phone.Replace(" ", "")">@c.Phone</a>
+                                <span class="mx-1" aria-hidden="true">·</span>
+                                <i class="bi bi-clock me-1" aria-hidden="true"></i>@c.OpeningTime.ToString("HH:mm")–@c.ClosingTime.ToString("HH:mm")
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="pv-footer-bottom">
+        <div class="container py-3 d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span>&copy; @DateTime.Now.Year PatiVet · Sakarya Üniversitesi Web Programlama dönem projesi</span>
+            <span>
+                <a asp-area="" asp-controller="Home" asp-action="Credits">Görsel kaynakları</a>
+                <span class="mx-1" aria-hidden="true">·</span>
+                <a href="#pvTop">Başa dön <i class="bi bi-arrow-up" aria-hidden="true"></i></a>
+            </span>
+        </div>
+    </div>
+</footer>

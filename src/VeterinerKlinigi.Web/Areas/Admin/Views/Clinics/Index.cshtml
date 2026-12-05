@@ -8,14 +8,14 @@
         <h1 class="h3 mb-1">Klinikler</h1>
         <p class="text-body-secondary mb-0">Kliniklerin iletişim bilgileri ve çalışma saatleri</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary rounded-pill"><i class="bi bi-plus-lg me-1"></i>Yeni klinik</a>
+    <a asp-action="Create" class="btn btn-primary rounded-pill"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Yeni klinik</a>
 </div>
 
 <div class="card pv-card">
     <div class="card-body">
         <div class="pv-table-tools mb-3">
             <div class="pv-search">
-                <i class="bi bi-search"></i>
+                <i class="bi bi-search" aria-hidden="true"></i>
                 <input type="search" class="form-control" placeholder="Klinik ara (ad, adres, telefon)" aria-label="Klinik ara (ad, adres, telefon)" data-table-search="#clinicTable" />
             </div>
         </div>
@@ -35,9 +35,9 @@
                             <td class="text-center">@c.ServiceCount</td>
                             <td>@if (c.IsActive) { <span class="badge pv-status-approved">Aktif</span> } else { <span class="badge text-bg-secondary">Pasif</span> }</td>
                             <td class="text-end text-nowrap">
-                                <a asp-controller="Services" asp-action="Index" asp-route-clinicId="@c.Id" class="btn btn-sm btn-light rounded-pill" title="Hizmetler"><i class="bi bi-clipboard2-pulse"></i></a>
-                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="Düzenle"><i class="bi bi-pencil"></i></a>
-                                <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger rounded-pill" title="Sil"><i class="bi bi-trash"></i></a>
+                                <a asp-controller="Services" asp-action="Index" asp-route-clinicId="@c.Id" class="btn btn-sm btn-light rounded-pill" title="Hizmetler" aria-label="Hizmetler"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i></a>
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary rounded-pill" title="Düzenle" aria-label="Düzenle"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger rounded-pill" title="Sil" aria-label="Sil"><i class="bi bi-trash" aria-hidden="true"></i></a>
                             </td>
                         </tr>
                     }

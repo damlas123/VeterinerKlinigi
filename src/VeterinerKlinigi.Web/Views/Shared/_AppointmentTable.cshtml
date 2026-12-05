@@ -28,13 +28,13 @@
     <div class="pv-empty">
         @if (isFiltered)
         {
-            <i class="bi bi-search"></i>
+            <i class="bi bi-search" aria-hidden="true"></i>
             <p class="mb-2">Aramanıza ve filtrelerinize uyan randevu bulunamadı.</p>
             <a href="?" class="btn btn-sm btn-outline-primary rounded-pill">Filtreleri temizle</a>
         }
         else
         {
-            <i class="bi bi-calendar-x"></i>
+            <i class="bi bi-calendar-x" aria-hidden="true"></i>
             <p class="mb-0">Gösterilecek randevu yok.</p>
         }
     </div>
@@ -45,7 +45,7 @@ else
     {
         <div class="pv-table-tools mb-3">
             <div class="pv-search">
-                <i class="bi bi-search"></i>
+                <i class="bi bi-search" aria-hidden="true"></i>
                 <input type="search" class="form-control" placeholder="Listede ara (hayvan, sahip, hizmet, hekim)" aria-label="Listede ara" data-table-search="#@tableId" />
             </div>
         </div>
@@ -87,7 +87,7 @@ else
                             <partial name="_StatusBadge" model="a.Status" />
                             @if (a.CheckedInAt is not null && a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
                             {
-                                <div class="small text-success mt-1"><i class="bi bi-person-check me-1"></i>Geldi @a.CheckedInAt.Value.ToString("HH:mm")</div>
+                                <div class="small text-success mt-1"><i class="bi bi-person-check me-1" aria-hidden="true"></i>Geldi @a.CheckedInAt.Value.ToString("HH:mm")</div>
                             }
                         </td>
                         <td class="text-end">
@@ -97,7 +97,7 @@ else
                                 {
                                     <form asp-controller="Appointments" asp-action="CheckIn" asp-route-id="@a.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-primary rounded-pill" title="Hasta kliniğe geldi">
-                                            <i class="bi bi-person-check me-1"></i>Geldi
+                                            <i class="bi bi-person-check me-1" aria-hidden="true"></i>Geldi
                                         </button>
                                     </form>
                                 }
@@ -105,11 +105,11 @@ else
                                 {
                                     <a asp-area="Veterinarian" asp-controller="Appointments" asp-action="Complete" asp-route-id="@a.Id"
                                        class="btn btn-sm btn-primary rounded-pill" title="Muayene notunu girip randevuyu tamamla">
-                                        <i class="bi bi-clipboard2-check me-1"></i>Tamamla
+                                        <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Tamamla
                                     </a>
                                 }
                                 <a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary rounded-pill">
-                                    Detay <i class="bi bi-chevron-right"></i>
+                                    Detay <i class="bi bi-chevron-right" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </td>

@@ -6,7 +6,7 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-9">
-            <a asp-action="Profile" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Profilim</a>
+            <a asp-action="Profile" class="small text-decoration-none"><i class="bi bi-arrow-left" aria-hidden="true"></i> Profilim</a>
             <h1 class="h3 mt-2 mb-2">API / MCP erişim anahtarı</h1>
             <p class="text-body-secondary">
                 Postman, <code>.http</code> dosyası veya bir yapay zekâ istemcisi (MCP Inspector, Claude Desktop) tarayıcı çerezi
@@ -17,7 +17,7 @@
             @if (Model.IsEphemeralKey)
             {
                 <div class="alert alert-warning small">
-                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
                     Sunucuda kalıcı bir JWT anahtarı tanımlı değil; uygulama yeniden başlatılınca bu anahtar geçersiz olur.
                     Kalıcı anahtar için: <code>dotnet user-secrets set "Jwt:Key" "&lt;en az 32 karakter&gt;" --project src/VeterinerKlinigi.Web</code>
                 </div>
@@ -28,7 +28,7 @@
                     @if (Model.Token is null)
                     {
                         <form asp-action="ApiToken" method="post">
-                            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-key me-1"></i>Yeni anahtar oluştur</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-key me-1" aria-hidden="true"></i>Yeni anahtar oluştur</button>
                         </form>
                     }
                     else
@@ -37,7 +37,7 @@
                         <textarea id="token" class="form-control font-monospace small" rows="5" readonly>@Model.Token</textarea>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
                             <span class="small text-body-secondary">Geçerlilik: @Model.ExpiresAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") tarihine kadar</span>
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" data-copy-target="#token"><i class="bi bi-clipboard me-1"></i>Kopyala</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" data-copy-target="#token"><i class="bi bi-clipboard me-1" aria-hidden="true"></i>Kopyala</button>
                         </div>
                     }
                 </div>
@@ -47,7 +47,7 @@
                 <div class="col-md-6">
                     <div class="card pv-card h-100">
                         <div class="card-body">
-                            <h2 class="h5"><i class="bi bi-robot me-2 text-primary"></i>MCP Inspector ile bağlanma</h2>
+                            <h2 class="h5"><i class="bi bi-robot me-2 text-primary" aria-hidden="true"></i>MCP Inspector ile bağlanma</h2>
                             <ol class="small mb-0">
                                 <li>Uygulamayı <strong>http</strong> profiliyle çalıştırın.</li>
                                 <li>Terminalde: <code>npx @@modelcontextprotocol/inspector</code></li>
@@ -62,7 +62,7 @@
                 <div class="col-md-6">
                     <div class="card pv-card h-100">
                         <div class="card-body">
-                            <h2 class="h5"><i class="bi bi-braces me-2 text-primary"></i>REST API örneği</h2>
+                            <h2 class="h5"><i class="bi bi-braces me-2 text-primary" aria-hidden="true"></i>REST API örneği</h2>
                             <pre class="pv-code small mb-0">GET @Model.BaseUrl/api/pets
 Authorization: Bearer &lt;anahtar&gt;
 

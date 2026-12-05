@@ -21,7 +21,11 @@ girdiği, yöneticinin ise **klinik, hizmet, veteriner, kullanıcı ve ciro rapo
 - **Site içi bildirimler:** gelmeyen randevu için hayvan sahibine, hekime ve yöneticiye bildirim (üst menüdeki zil).
 - **Dört rol, dört ayrı panel:** Admin, Veteriner, Sekreter, Üye. Admin hariç kimse başka bir panele ya da başkasının kaydına erişemez.
 - **REST API** (JWT, DTO, LINQ ile ciro raporu) ve bir yapay zekâ asistanının çağırabileceği **MCP sunucusu** (6 araç).
-- **132 otomatik test** (xUnit): randevu kuralları, yetki ve sahiplik kontrolleri, form doğrulamaları.
+- **Müşteri yorumları ve yıldız puanı:** üyeler klinik ya da muayene oldukları hekim hakkında 1–5 yıldızlı yorum yazar;
+  ortalama puan, yıldız dağılımı ve puana/hekime göre filtreleme vardır. Yönetici uygunsuz yorumu yayından kaldırabilir.
+- **Ziyaretçi sayfaları:** gerçek (lisanslı) hayvan fotoğraflarıyla ana sayfa, galeri, sıkça sorulan sorular, iletişim; SEO başlık/açıklamaları,
+  Open Graph etiketleri ve erişilebilirlik (klavye, ekran okuyucu etiketleri, "hareketi azalt" desteği).
+- **145 otomatik test** (xUnit): randevu kuralları, yetki ve sahiplik kontrolleri, form doğrulamaları, yorum kuralları.
 
 Aynı iş kuralları üç farklı kanaldan kullanılır ve **tek bir yerde (Business katmanı)** yazılmıştır:
 
@@ -40,7 +44,7 @@ Aynı iş kuralları üç farklı kanaldan kullanılır ve **tek bir yerde (Busi
 | Kimlik | ASP.NET Core Identity (çerez) + JWT Bearer (API ve MCP) |
 | API | REST, DTO, ProblemDetails, OpenAPI dokümanı (`/openapi/v1.json`, geliştirme ortamında) |
 | MCP | `ModelContextProtocol.AspNetCore` 2.4.0 (resmî C# SDK), HTTP transport, `/mcp` |
-| Arayüz | Bootstrap 5, Bootstrap Icons, jQuery, jQuery Validation (unobtrusive), Chart.js |
+| Arayüz | Bootstrap 5, Bootstrap Icons, jQuery, jQuery Validation (unobtrusive), Chart.js; Fraunces ve Manrope yazı tipleri (yerel, OFL) |
 | Test | xUnit, EF Core SQLite (in-memory) |
 | Mimari | Katmanlı mimari, Dependency Injection, Repository + Unit of Work, Central Package Management |
 
@@ -125,7 +129,7 @@ git clone https://github.com/damlas123/VeterinerKlinigi.git
 cd VeterinerKlinigi
 dotnet restore
 dotnet build
-dotnet test                                                            # 132 test, SQL Server gerekmez
+dotnet test                                                            # 145 test, SQL Server gerekmez
 dotnet run --project src/VeterinerKlinigi.Web --launch-profile http   # http://localhost:5080
 ```
 
@@ -140,13 +144,17 @@ Veritabanı ilk çalıştırmada otomatik oluşturulur. Elle migration uygulamak
 | Sayfadaki yeni JavaScript/CSS değişikliği görünmüyor | Uygulamayı durdurup yeniden derleyin (sıkıştırılmış statik dosyalar derlemede üretilir), tarayıcıda Ctrl+F5. |
 | API'de token'lar uygulama yeniden başlayınca geçersiz oluyor | `Jwt:Key`'i user-secrets ile kalıcı tanımlayın (yukarıda 2. adım). |
 
-## Demo hesapları
+## Hazır hesaplar
+
+Uygulama ilk çalıştığında (`Seed:CreateDemoData` açıkken) aşağıdaki hesaplar, hayvanları, geçmiş muayeneleri ve
+**müşteri yorumlarıyla** birlikte veritabanına eklenir. Sitedeki yorumların hepsi bu üyelerin hesaplarına bağlıdır.
 
 | Rol | E-posta | Parola |
 |---|---|---|
 | Admin | `b241210351@sakarya.edu.tr` | `sau` |
 | Veteriner | `ayse.yilmaz@pativet.test` · `mehmet.demir@pativet.test` · `zeynep.kaya@pativet.test` · `can.ozturk@pativet.test` | `Demo123!` |
 | Üye | `uye@pativet.test` (Pamuk, Karabaş) · `uye2@pativet.test` (Maviş, Tarçın) | `Demo123!` |
+| Üye (yorum yazmış) | `zehra.aydin@` (Bal) · `emre.celik@` (Duman) · `deniz.yildiz@` (Fıstık) · `ceren.aksoy@` (Limon) · `oguz.kurt@` (Şans), hepsi `@pativet.test` | `Demo123!` |
 | Sekreter | `sekreter@pativet.test` | `Demo123!` |
 
 > Admin parolası ödev gereği `sau`'dur; kayıt formundaki parola kuralları (en az 8 karakter, büyük/küçük harf, rakam) yalnızca yeni kayıtlar için geçerlidir.
@@ -298,6 +306,7 @@ dotnet test
 | `NotCompletedTests` | "Tamamlanmadı" işaretinin sadece saati geçmiş randevuda ve sadece hekim/admin tarafından yapılabilmesi |
 | `FormValidationTests` | Türkçe zorunlu alan mesajları, geçmiş tarihe randevu ve gelecekte doğum tarihi engeli, telefon (05XX XXX XX XX) ve e-posta (alan adı zorunlu) biçimi |
 | `AccessScopeTests` | Üyenin sadece kendi hayvanlarını ve aşı takvimini görmesi, id değiştirerek başkasının kaydına erişememesi, veterinerin sadece kendi hastalarını görmesi |
+| `ReviewTests` | Sadece üyenin yorum yazabilmesi, 1–5 yıldız ve en az 10 karakter kuralı, hekim yorumu için o hekimle tamamlanmış muayene şartı, aynı hekime ikinci yorumun öncekini güncellemesi, gizlenen yorumun ortalamaya ve listeye girmemesi, silme yetkisi, adın "Elif Ş." biçiminde kısaltılması |
 | `RoleAuthorizationTests` | Her panelin sadece kendi rolüne açık olması (hiçbir panel sayfası `[AllowAnonymous]` değil), sekreterin randevu açamaması/onaylayamaması, veterinerin başka hekimin randevusunu ve aşı kaydını değiştirememesi, üyenin başkasının randevusunu görememesi |
 
 ### Elle test senaryoları
@@ -316,6 +325,9 @@ dotnet test
 | 10 | Admin → veteriner sil (randevu geçmişi olan) | Silinmez, pasif yapılır |
 | 11 | Saati geçmiş, "Geldi" işaretlenmemiş randevu | En geç 5 dk içinde **Tamamlanmadı**; üyenin zilinde "Randevunuza gelmediniz" bildirimi |
 | 12 | Üye olarak adres çubuğuna `/Admin` veya `/Secretary` yaz | "Erişim reddedildi" sayfası |
+| 13 | `uye@pativet.test` → Yorumlar → 4 yıldız, hekim seç, yorum yaz | Yorum listenin başında "Siz" etiketiyle görünür, ortalama güncellenir |
+| 14 | Yorum formundaki hekim listesi | Sadece muayenesi tamamlanmış hekimler çıkar; başka bir hekim gönderilirse "Sadece muayene olduğunuz hekimler hakkında yorum yazabilirsiniz." hatası |
+| 15 | Admin → Yorumlar → bir yorumu yayından kaldır | Yorum sitede görünmez, ortalama puan yeniden hesaplanır |
 
 ## Ekran görüntüleri
 
@@ -326,6 +338,10 @@ Tüm görüntüler uygulamanın çalışan hâlinden alınmıştır (`docs/ekran
 | Ana sayfa | Giriş |
 |---|---|
 | ![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | ![Giriş](docs/ekran-goruntuleri/02-giris.png) |
+| **Müşteri yorumları** (puan dağılımı ve filtreler) | **Galeri** |
+| ![Müşteri yorumları](docs/ekran-goruntuleri/17-musteri-yorumlari.png) | ![Galeri](docs/ekran-goruntuleri/18-galeri.png) |
+| **Sıkça sorulan sorular** | **Veterinerlerimiz** (hekim puanlarıyla) |
+| ![SSS](docs/ekran-goruntuleri/19-sss.png) | ![Veterinerlerimiz](docs/ekran-goruntuleri/20-veterinerlerimiz.png) |
 
 ### Üye (hayvan sahibi)
 
@@ -334,8 +350,8 @@ Tüm görüntüler uygulamanın çalışan hâlinden alınmıştır (`docs/ekran
 | ![Üye paneli](docs/ekran-goruntuleri/03-uye-paneli.png) | ![Evcil hayvanlar](docs/ekran-goruntuleri/04-evcil-hayvanlarim.png) |
 | **Randevu sihirbazı** (boş saatler API'den canlı gelir) | **Aşı takvimi** |
 | ![Randevu sihirbazı](docs/ekran-goruntuleri/05-randevu-sihirbazi.png) | ![Aşı takvimi](docs/ekran-goruntuleri/06-asi-takvimi.png) |
-| **Bildirimler** (zil simgesi) | |
-| ![Bildirimler](docs/ekran-goruntuleri/15-bildirimler.png) | |
+| **Bildirimler** (zil simgesi) | **Yorum yazma formu** |
+| ![Bildirimler](docs/ekran-goruntuleri/15-bildirimler.png) | ![Yorum formu](docs/ekran-goruntuleri/21-yorum-formu.png) |
 
 ### Veteriner
 
@@ -356,15 +372,20 @@ Tüm görüntüler uygulamanın çalışan hâlinden alınmıştır (`docs/ekran
 | ![Yönetim paneli](docs/ekran-goruntuleri/09-yonetim-paneli.png) | ![Ciro raporu](docs/ekran-goruntuleri/10-ciro-raporu.png) |
 | **Randevu listesi** (arama ve filtreler) | **Randevu detayı ve işlemler** |
 | ![Randevu listesi](docs/ekran-goruntuleri/16-randevu-listesi.png) | ![Randevu detayı](docs/ekran-goruntuleri/14-randevu-detayi.png) |
+| **Yorum denetimi** (yayından kaldır / sil) | |
+| ![Yorum denetimi](docs/ekran-goruntuleri/23-yorum-denetimi.png) | |
 
 ### Mobil görünüm
 
 Tüm paneller telefon ekranına uyumludur; menü yatay kayar, tablolar kart listesine dönüşür.
 
-<img src="docs/ekran-goruntuleri/11-mobil-veteriner-paneli.png" alt="Mobil veteriner paneli" width="300" />
+<img src="docs/ekran-goruntuleri/22-mobil-ana-sayfa.png" alt="Mobil ana sayfa" width="300" /> <img src="docs/ekran-goruntuleri/11-mobil-veteriner-paneli.png" alt="Mobil veteriner paneli" width="300" />
 
 ### Arayüz özellikleri
 
+- Krem, kırık beyaz, antrasit, sıcak bej ve koyu lacivertten oluşan kendi renk paleti; başlıklarda Fraunces, metinlerde Manrope yazı tipi
+- Gerçek hayvan fotoğrafları (Wikimedia Commons, Creative Commons lisanslı); her fotoğrafın sahibi ve lisansı sitede
+  **Görsel kaynakları** sayfasında ve [`wwwroot/img/KAYNAKLAR.md`](src/VeterinerKlinigi.Web/wwwroot/img/KAYNAKLAR.md) dosyasında yazılıdır
 - Her rolün kendi renginde, kenar menülü panel düzeni (mobilde yatay kayan menü), karşılama kartları, istatistik kartları ve Chart.js grafikleri
 - Veterinere özel çalışma ekranı: sıradaki hasta, bekleme salonu, zaman çizelgesi şeklinde günün programı
 - Üst menüde okunmamış sayısıyla **bildirim zili**

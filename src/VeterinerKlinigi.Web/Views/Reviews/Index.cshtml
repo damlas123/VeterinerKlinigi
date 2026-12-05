@@ -1,0 +1,254 @@
+﻿@model ReviewsPageViewModel
+@{
+    ViewData["Title"] = "Müşteri yorumları";
+    ViewData["Description"] = Model.Summary.Count > 0
+        ? $"PatiVet müşterileri bizi 5 üzerinden {Model.Summary.Average:0.0} puanla değerlendirdi ({Model.Summary.Count} yorum). Gerçek hayvan sahiplerinin deneyimlerini okuyun."
+        : "PatiVet veteriner kliniği müşteri yorumları ve puanları.";
+    var filter = Model.Filter;
+    var openForm = ViewData["OpenForm"] is true;
+    string[] ratingWords = ["", "Çok kötü", "Kötü", "Orta", "İyi", "Mükemmel"];
+}
+
+<section class="pv-page-head">
+    <div class="container">
+        <nav aria-label="Sayfa konumu">
+            <ol class="breadcrumb pv-breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Ana sayfa</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Müşteri yorumları</li>
+            </ol>
+        </nav>
+        <span class="pv-eyebrow">Gerçek deneyimler</span>
+        <h1 class="mb-2">Dostlarımızın sahipleri ne diyor?</h1>
+        <p class="lead mb-0">
+            Buradaki her yorum, PatiVet'e kayıtlı bir hayvan sahibine aittir. Hekim yorumlarını yalnızca o hekimle
+            muayenesi tamamlanmış üyeler yazabilir.
+        </p>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-4 g-lg-5">
+        @* ---------- Özet: ortalama puan ve yıldız dağılımı ---------- *@
+        <aside class="col-lg-4" aria-labelledby="pvSummaryTitle">
+            <div class="card pv-card p-4 pv-sticky">
+                <h2 class="pv-label mb-3" id="pvSummaryTitle">Ortalama puan</h2>
+                @if (Model.Summary.Count == 0)
+                {
+                    <p class="text-body-secondary mb-3">Henüz yorum yok. İlk yorumu siz yazın!</p>
+                }
+                else
+                {
+                    <div class="d-flex align-items-end gap-3 mb-2">
+                        <span class="pv-rating-value">@Model.Summary.Average.ToString("0.0")</span>
+                        <div class="pb-1">
+                            <partial name="_Stars" model="Model.Summary.Average" />
+                            <div class="small text-body-secondary">@Model.Summary.Count yorum</div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-1 mt-3" role="list" aria-label="Puan dağılımı (filtrelemek için tıklayın)">
+                        @for (var stars = 5; stars >= 1; stars--)
+                        {
+                            var count = Model.Summary.Distribution[5 - stars];
+                            <a role="listitem" class="pv-rating-bar @(filter.Rating == stars ? "active" : "")"
+                               asp-action="Index" asp-route-puan="@stars" asp-fragment="yorumlar-listesi"
+                               aria-label="@stars yıldızlı yorumlar: @count">
+                                <span>@stars <i class="bi bi-star-fill pv-star-icon" aria-hidden="true"></i></span>
+                                <span class="progress" aria-hidden="true"><span class="progress-bar" style="width:@Model.Summary.Percent(stars)%"></span></span>
+                                <span class="text-end text-body-secondary">@count</span>
+                            </a>
+                        }
+                    </div>
+                }
+                <a href="#yorum-yaz" class="btn btn-primary rounded-pill w-100 mt-4"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Yorum yaz</a>
+            </div>
+        </aside>
+
+        @* ---------- Yorum listesi ve filtreler ---------- *@
+        <div class="col-lg-8" id="yorumlar-listesi">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <nav class="pv-filter-chips" aria-label="Puana göre filtrele">
+                    <a class="pv-chip @(filter.Rating is null ? "active" : "")" asp-action="Index" asp-route-hekim="@filter.VeterinarianId" asp-route-sirala="@filter.Sort"
+                       aria-current="@(filter.Rating is null ? "true" : null)">Tümü <span class="pv-chip-count">@Model.Summary.Count</span></a>
+                    @for (var stars = 5; stars >= 1; stars--)
+                    {
+                        <a class="pv-chip @(filter.Rating == stars ? "active" : "")" asp-action="Index" asp-route-puan="@stars"
+                           asp-route-hekim="@filter.VeterinarianId" asp-route-sirala="@filter.Sort"
+                           aria-current="@(filter.Rating == stars ? "true" : null)" aria-label="@stars yıldız">
+                            @stars <i class="bi bi-star-fill" aria-hidden="true"></i>
+                            <span class="pv-chip-count">@(Model.Summary.Count == 0 ? 0 : Model.Summary.Distribution[5 - stars])</span>
+                        </a>
+                    }
+                </nav>
+
+                @* Hekim ve sıralama: GET formu; JS açıkken seçim yapılınca kendiliğinden gönderilir. *@
+                <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2" data-auto-submit>
+                    <input type="hidden" name="puan" value="@filter.Rating" />
+                    <label class="visually-hidden" for="pvReviewVet">Hekime göre</label>
+                    <select class="form-select form-select-sm rounded-pill" id="pvReviewVet" name="hekim">
+                        <option value="">Tüm hekimler ve genel</option>
+                        @foreach (var v in Model.Veterinarians)
+                        {
+                            <option value="@v.Id" selected="@(filter.VeterinarianId == v.Id)">@v.FullName</option>
+                        }
+                    </select>
+                    <label class="visually-hidden" for="pvReviewSort">Sıralama</label>
+                    <select class="form-select form-select-sm rounded-pill" id="pvReviewSort" name="sirala">
+                        <option value="">En yeni</option>
+                        <option value="yuksek" selected="@(filter.Sort == "yuksek")">En yüksek puan</option>
+                        <option value="dusuk" selected="@(filter.Sort == "dusuk")">En düşük puan</option>
+                    </select>
+                    <noscript><button type="submit" class="btn btn-sm btn-light rounded-pill">Uygula</button></noscript>
+                </form>
+            </div>
+
+            @if (Model.Reviews.Count == 0)
+            {
+                <div class="card pv-card pv-empty">
+                    <i class="bi bi-chat-square-heart" aria-hidden="true"></i>
+                    <p class="mb-2">Bu filtreye uyan yorum bulunamadı.</p>
+                    <a asp-action="Index" class="btn btn-light btn-sm rounded-pill mx-auto">Tüm yorumları göster</a>
+                </div>
+            }
+            else
+            {
+                <p class="small text-body-secondary mb-3" role="status">@Model.Reviews.Count yorum gösteriliyor</p>
+                <div class="row g-3">
+                    @foreach (var r in Model.Reviews)
+                    {
+                        <div class="col-md-6">
+                            <partial name="_ReviewCard" model="r" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@* ---------- Yorum formu ---------- *@
+<section class="pv-soft-section pv-section" id="yorum-yaz" aria-labelledby="pvWriteTitle">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-start">
+            <div class="col-lg-5">
+                <span class="pv-eyebrow">Geri bildirim</span>
+                <h2 id="pvWriteTitle">Deneyiminizi paylaşın</h2>
+                <p class="text-body-secondary">
+                    Görüşleriniz hem diğer hayvan sahiplerine yol gösterir hem de hizmetimizi geliştirmemize yardımcı olur.
+                    Aynı hekim için ikinci kez yazarsanız önceki yorumunuz güncellenir.
+                </p>
+                <ul class="list-unstyled small text-body-secondary d-grid gap-2 mb-0">
+                    <li><i class="bi bi-shield-check me-2 text-caramel" aria-hidden="true"></i>Adınız sitede "Elif Ş." gibi kısaltılarak gösterilir.</li>
+                    <li><i class="bi bi-patch-check me-2 text-caramel" aria-hidden="true"></i>Hekim yorumu için o hekimle tamamlanmış bir muayeneniz olmalıdır.</li>
+                    <li><i class="bi bi-flag me-2 text-caramel" aria-hidden="true"></i>Uygunsuz içerikler yönetici tarafından yayından kaldırılır.</li>
+                </ul>
+            </div>
+            <div class="col-lg-7">
+                <div class="card pv-card p-4 p-md-5">
+                    @if (Model.CanWrite)
+                    {
+                        <form asp-action="Create" method="post" novalidate>
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            <fieldset class="mb-2">
+                                <legend class="form-label mb-1">Puanınız <span class="text-danger" aria-hidden="true">*</span></legend>
+                                <div class="d-flex flex-wrap align-items-center gap-3">
+                                    <div class="pv-star-input" data-star-input>
+                                        @for (var stars = 5; stars >= 1; stars--)
+                                        {
+                                            <input type="radio" asp-for="Form.Rating" value="@stars" id="pvStar@(stars)" checked="@(Model.Form.Rating == stars)" />
+                                            <label for="pvStar@(stars)" title="@ratingWords[stars]"><span class="visually-hidden">@stars yıldız: @ratingWords[stars]</span></label>
+                                        }
+                                    </div>
+                                    <span class="pv-star-hint" data-star-hint aria-live="polite">@(Model.Form.Rating is >= 1 and <= 5 ? ratingWords[Model.Form.Rating] : "")</span>
+                                </div>
+                                <span asp-validation-for="Form.Rating" class="text-danger"></span>
+                            </fieldset>
+
+                            <div class="mb-2">
+                                <label asp-for="Form.VeterinarianId" class="form-label"></label>
+                                <select asp-for="Form.VeterinarianId" class="form-select">
+                                    <option value="">Klinik hakkında genel yorum</option>
+                                    @foreach (var v in Model.ReviewableVeterinarians)
+                                    {
+                                        <option value="@v.Id">@v.FullName</option>
+                                    }
+                                </select>
+                                @if (Model.ReviewableVeterinarians.Count == 0)
+                                {
+                                    <div class="form-text">Tamamlanmış bir muayeneniz olduğunda o hekimi de puanlayabilirsiniz.</div>
+                                }
+                                <span asp-validation-for="Form.VeterinarianId" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-1">
+                                <label asp-for="Form.Comment" class="form-label"></label>
+                                <textarea asp-for="Form.Comment" class="form-control" rows="5" maxlength="@FieldLengths.ReviewComment"
+                                          placeholder="Randevu, muayene ve ilgiyle ilgili deneyiminizi anlatın..." data-char-counter="#pvCommentCount"></textarea>
+                                <div class="d-flex justify-content-between">
+                                    <span asp-validation-for="Form.Comment" class="text-danger"></span>
+                                    <small class="text-body-secondary text-nowrap ms-2" id="pvCommentCount" aria-live="polite">0 / @FieldLengths.ReviewComment</small>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-4 mt-2">
+                                <i class="bi bi-send me-2" aria-hidden="true"></i>Yorumu gönder
+                            </button>
+                        </form>
+
+                        @if (Model.MyReviews.Count > 0)
+                        {
+                            <hr class="my-4" />
+                            <h3 class="h6 mb-3">Yorumlarınız</h3>
+                            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                                @foreach (var mine in Model.MyReviews)
+                                {
+                                    <li class="d-flex justify-content-between align-items-center gap-2 p-2 px-3 rounded-3 bg-white border">
+                                        <div class="min-w-0 flex-grow-1">
+                                            <partial name="_Stars" model="mine.Rating * 1.0" />
+                                            <span class="small ms-1">@(mine.VeterinarianName ?? "Genel yorum")</span>
+                                            @if (!mine.IsPublished)
+                                            {
+                                                <span class="badge pv-status pv-status-cancelled ms-1">Yayından kaldırıldı</span>
+                                            }
+                                            <div class="small text-body-secondary text-truncate">@mine.Comment</div>
+                                        </div>
+                                        <form asp-action="Delete" asp-route-id="@mine.Id" method="post" data-confirm="Bu yorumu silmek istediğinize emin misiniz?" data-confirm-button="Evet, sil">
+                                            <button type="submit" class="btn btn-sm btn-light rounded-pill" aria-label="Yorumu sil"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                        </form>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    }
+                    else if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="pv-empty py-3">
+                            <i class="bi bi-person-badge" aria-hidden="true"></i>
+                            <p class="mb-0">Yorumlar hayvan sahiplerinin (üyelerin) deneyimleri içindir. Personel hesapları yorum yazamaz.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3">
+                            <div class="pv-icon pv-icon-caramel mb-3 mx-auto"><i class="bi bi-chat-heart" aria-hidden="true"></i></div>
+                            <h3 class="h5">Yorum yazmak için giriş yapın</h3>
+                            <p class="text-body-secondary">Yorumlar gerçek hayvan sahiplerinin hesaplarına bağlıdır; böylece sahte yorumların önüne geçilir.</p>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Url.Action("Index", "Reviews") + "#yorum-yaz")" class="btn btn-primary rounded-pill px-4">Giriş yap</a>
+                                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary rounded-pill px-4">Ücretsiz üye ol</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (openForm)
+    {
+        <script>document.getElementById("yorum-yaz").scrollIntoView();</script>
+    }
+}

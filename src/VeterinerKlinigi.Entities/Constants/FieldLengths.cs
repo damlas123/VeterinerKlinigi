@@ -1,4 +1,4 @@
-namespace VeterinerKlinigi.Entities.Constants;
+﻿namespace VeterinerKlinigi.Entities.Constants;
 
 /// <summary>
 /// Metin alanlarının en fazla karakter uzunlukları.
@@ -41,6 +41,10 @@ public static class FieldLengths
     public const int Diagnosis = 500;
     public const int Treatment = 1000;
     public const int ExaminationNotes = 2000;
+
+    // Müşteri yorumu
+    public const int ReviewComment = 1000;
+    public const int ReviewCommentMin = 10;
 
     // Enum'ların veritabanında metin olarak saklandığı kolonlar ("Pending", "Cat" ...)
     public const int EnumText = 20;

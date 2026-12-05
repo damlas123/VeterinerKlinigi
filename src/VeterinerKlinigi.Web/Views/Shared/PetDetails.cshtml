@@ -15,7 +15,7 @@
     var upcoming = Model.Vaccinations.Count(v => v.DueState == VaccinationDueState.Upcoming);
 }
 
-<a asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Listeye dön</a>
+<a asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left" aria-hidden="true"></i> Listeye dön</a>
 
 <div class="card pv-card mt-2 mb-4">
     <div class="card-body d-flex flex-wrap align-items-center gap-4">
@@ -25,7 +25,7 @@
         }
         else
         {
-            <div class="pv-pet-photo-lg pv-pet-placeholder"><i class="bi bi-heart"></i></div>
+            <div class="pv-pet-photo-lg pv-pet-placeholder"><i class="bi bi-heart" aria-hidden="true"></i></div>
         }
         <div class="flex-grow-1">
             <h1 class="h3 mb-1">
@@ -34,27 +34,27 @@
             </h1>
             <div class="text-body-secondary mb-2">@p.SpeciesName · @(p.Breed ?? "Irk belirtilmemiş") · @DisplayText.Age(p.BirthDate, today) · @p.Weight.ToString("0.##") kg</div>
             <div class="small">
-                <i class="bi bi-calendar-heart me-1"></i>Doğum: @p.BirthDate.ToString("dd.MM.yyyy")
+                <i class="bi bi-calendar-heart me-1" aria-hidden="true"></i>Doğum: @p.BirthDate.ToString("dd.MM.yyyy")
                 @if (area != "Member")
                 {
-                    <span class="ms-3"><i class="bi bi-person me-1"></i>Sahibi: @p.OwnerName (@Model.OwnerEmail@(Model.OwnerPhone is null ? "" : ", " + Model.OwnerPhone))</span>
+                    <span class="ms-3"><i class="bi bi-person me-1" aria-hidden="true"></i>Sahibi: @p.OwnerName (@Model.OwnerEmail@(Model.OwnerPhone is null ? "" : ", " + Model.OwnerPhone))</span>
                 }
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
             @if (area == "Member" && Model.CanEdit)
             {
-                <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@p.Id" class="btn btn-primary rounded-pill"><i class="bi bi-calendar-plus me-1"></i>Randevu al</a>
-                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-primary rounded-pill"><i class="bi bi-pencil me-1"></i>Düzenle</a>
-                <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-outline-danger rounded-pill"><i class="bi bi-trash me-1"></i>Sil</a>
+                <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@p.Id" class="btn btn-primary rounded-pill"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Randevu al</a>
+                <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-outline-primary rounded-pill"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Düzenle</a>
+                <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-outline-danger rounded-pill"><i class="bi bi-trash me-1" aria-hidden="true"></i>Sil</a>
             }
             @if (area is "Admin" or "Veterinarian" && Model.CanManageVaccinations && p.IsActive)
             {
-                <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@p.Id" class="btn btn-primary rounded-pill"><i class="bi bi-plus-lg me-1"></i>Aşı kaydı ekle</a>
+                <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@p.Id" class="btn btn-primary rounded-pill"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Aşı kaydı ekle</a>
             }
             @if (area == "Admin" && p.IsActive)
             {
-                <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-outline-danger rounded-pill"><i class="bi bi-trash me-1"></i>Sil / arşivle</a>
+                <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-outline-danger rounded-pill"><i class="bi bi-trash me-1" aria-hidden="true"></i>Sil / arşivle</a>
             }
         </div>
     </div>
@@ -62,17 +62,17 @@
 
 @if (overdue > 0)
 {
-    <div class="alert alert-danger d-flex align-items-center gap-2"><i class="bi bi-exclamation-octagon"></i>@overdue aşının tarihi geçti. Lütfen veterinerinize danışın.</div>
+    <div class="alert alert-danger d-flex align-items-center gap-2"><i class="bi bi-exclamation-octagon" aria-hidden="true"></i>@overdue aşının tarihi geçti. Lütfen veterinerinize danışın.</div>
 }
 else if (upcoming > 0)
 {
-    <div class="alert alert-warning d-flex align-items-center gap-2"><i class="bi bi-bell"></i>Önümüzdeki 30 gün içinde @upcoming aşı zamanı var.</div>
+    <div class="alert alert-warning d-flex align-items-center gap-2"><i class="bi bi-bell" aria-hidden="true"></i>Önümüzdeki 30 gün içinde @upcoming aşı zamanı var.</div>
 }
 
 <ul class="nav nav-pills pv-tabs mb-3" role="tablist">
-    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-vaccines" type="button"><i class="bi bi-capsule me-1"></i>Aşılar (@Model.Vaccinations.Count)</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-notes" type="button"><i class="bi bi-journal-medical me-1"></i>Muayene geçmişi (@Model.ExaminationNotes.Count)</button></li>
-    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-appointments" type="button"><i class="bi bi-calendar2-week me-1"></i>Randevular (@Model.Appointments.Count)</button></li>
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-vaccines" type="button"><i class="bi bi-capsule me-1" aria-hidden="true"></i>Aşılar (@Model.Vaccinations.Count)</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-notes" type="button"><i class="bi bi-journal-medical me-1" aria-hidden="true"></i>Muayene geçmişi (@Model.ExaminationNotes.Count)</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-appointments" type="button"><i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>Randevular (@Model.Appointments.Count)</button></li>
 </ul>
 
 <div class="tab-content">
@@ -86,7 +86,7 @@ else if (upcoming > 0)
     <div class="tab-pane fade" id="tab-notes">
         @if (Model.ExaminationNotes.Count == 0)
         {
-            <div class="card pv-card"><div class="card-body pv-empty py-4"><i class="bi bi-journal"></i><p class="mb-0">Henüz muayene notu yok.</p></div></div>
+            <div class="card pv-card"><div class="card-body pv-empty py-4"><i class="bi bi-journal" aria-hidden="true"></i><p class="mb-0">Henüz muayene notu yok.</p></div></div>
         }
         else
         {

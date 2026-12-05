@@ -1,18 +1,24 @@
-@model VeterinariansPageViewModel
+﻿@model VeterinariansPageViewModel
 @{
     ViewData["Title"] = "Veterinerlerimiz";
+    ViewData["Description"] = "PatiVet veteriner hekimleri: küçük hayvan, cerrahi, dermatoloji ve egzotik hayvan uzmanları. Klinik, hizmet ve uzmanlığa göre filtreleyin.";
 }
 
-<section class="container py-5">
-    <h1 class="fw-bold mb-1">Veterinerlerimiz</h1>
-    <p class="text-body-secondary">Klinik, hizmet veya uzmanlık alanına göre filtreleyin.</p>
+<section class="pv-page-head">
+    <div class="container">
+        <span class="pv-eyebrow">Ekibimiz</span>
+        <h1 class="mb-2">Veterinerlerimiz</h1>
+        <p class="lead mb-0">Klinik, hizmet veya uzmanlık alanına göre filtreleyin; hekimin profilinde çalışma saatlerini ve yorumları görün.</p>
+    </div>
+</section>
 
+<section class="container py-5">
     @* Filtreler GET ile gönderilir; servis katmanında LINQ ile sorguya eklenir. *@
     <form method="get" class="card pv-card mb-4">
         <div class="card-body row g-2 align-items-end">
             <div class="col-md-3">
-                <label class="form-label small">Klinik</label>
-                <select name="clinicId" class="form-select">
+                <label class="form-label small" for="pvVetClinic">Klinik</label>
+                <select name="clinicId" id="pvVetClinic" class="form-select">
                     <option value="">Tümü</option>
                     @foreach (var c in Model.Clinics)
                     {
@@ -21,8 +27,8 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small">Hizmet</label>
-                <select name="serviceId" class="form-select">
+                <label class="form-label small" for="pvVetService">Hizmet</label>
+                <select name="serviceId" id="pvVetService" class="form-select">
                     <option value="">Tümü</option>
                     @foreach (var s in Model.Services)
                     {
@@ -31,8 +37,8 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <label class="form-label small">Uzmanlık</label>
-                <select name="specialty" class="form-select">
+                <label class="form-label small" for="pvVetSpecialty">Uzmanlık</label>
+                <select name="specialty" id="pvVetSpecialty" class="form-select">
                     <option value="">Tümü</option>
                     @foreach (var sp in Model.Specialties)
                     {
@@ -41,7 +47,7 @@
                 </select>
             </div>
             <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary rounded-pill flex-grow-1"><i class="bi bi-funnel me-1"></i>Filtrele</button>
+                <button type="submit" class="btn btn-primary rounded-pill flex-grow-1"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Filtrele</button>
                 <a asp-action="Veterinarians" class="btn btn-light rounded-pill">Temizle</a>
             </div>
         </div>
@@ -54,11 +60,15 @@
                 <div class="card pv-card h-100">
                     <div class="card-body">
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <div class="pv-vet-avatar">@v.FullName.Split(' ').Last()[..1]</div>
+                            <div class="pv-vet-avatar" aria-hidden="true">@DisplayText.Initial(v.FullName)</div>
                             <div>
-                                <h5 class="mb-0">@v.FullName</h5>
-                                <div class="small text-primary">@v.Specialty</div>
+                                <h2 class="h5 mb-0">@v.FullName</h2>
+                                <div class="small text-caramel fw-semibold">@v.Specialty</div>
                                 <div class="small text-body-secondary">@v.ClinicName</div>
+                                @if (Model.Ratings.TryGetValue(v.Id, out var rating))
+                                {
+                                    <div class="small mt-1"><partial name="_Stars" model="rating.Average" /> <span class="text-body-secondary">@rating.Average.ToString("0.0") (@rating.Count yorum)</span></div>
+                                }
                             </div>
                         </div>
                         <p class="small text-body-secondary">@v.Biography</p>
@@ -68,7 +78,7 @@
                                 <span class="badge pv-badge">@s.Name</span>
                             }
                         </div>
-                        <a asp-action="VeterinarianDetail" asp-route-id="@v.Id" class="stretched-link" aria-label="@v.FullName"></a>
+                        <a asp-action="VeterinarianDetail" asp-route-id="@v.Id" class="stretched-link" aria-label="@v.FullName profilini görüntüle"></a>
                     </div>
                 </div>
             </div>
@@ -77,6 +87,6 @@
 
     @if (Model.Veterinarians.Count == 0)
     {
-        <div class="pv-empty"><i class="bi bi-person-x"></i><p>Filtrelere uyan veteriner bulunamadı.</p></div>
+        <div class="pv-empty"><i class="bi bi-person-x" aria-hidden="true"></i><p>Filtrelere uyan veteriner bulunamadı.</p></div>
     }
 </section>

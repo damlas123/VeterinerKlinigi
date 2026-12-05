@@ -3,29 +3,29 @@
     ViewData["Title"] = "Yönetim Paneli";
 }
 
-<section class="pv-hero-card mb-4">
+<section class="pv-welcome mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <div class="pv-hero-eyebrow"><i class="bi bi-shield-lock me-1"></i>Yönetim Paneli</div>
+            <div class="pv-hero-eyebrow"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Yönetim Paneli</div>
             <h1 class="h3 mb-1">Kliniklerin genel durumu</h1>
             <p class="mb-0 opacity-75">@DateTime.Today.ToString("dd MMMM yyyy dddd")</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Appointments" asp-action="Index" asp-route-Status="Pending" class="btn btn-light rounded-pill"><i class="bi bi-hourglass-split me-1"></i>Onay bekleyenler</a>
-            <a asp-controller="Reports" asp-action="Index" class="btn btn-light rounded-pill"><i class="bi bi-bar-chart-line me-1"></i>Ciro raporu</a>
+            <a asp-controller="Appointments" asp-action="Index" asp-route-Status="Pending" class="btn btn-light rounded-pill"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Onay bekleyenler</a>
+            <a asp-controller="Reports" asp-action="Index" class="btn btn-light rounded-pill"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Ciro raporu</a>
         </div>
     </div>
 </section>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bugünkü randevular", Model.TodayAppointmentCount.ToString(), "bi-calendar-day", "pv-icon-green", Url.Action("Index", "Appointments", new { From = DateTime.Today.ToString("yyyy-MM-dd"), To = DateTime.Today.ToString("yyyy-MM-dd") }))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Onay bekleyen", Model.PendingAppointmentCount.ToString(), "bi-hourglass-split", "pv-icon-peach", Url.Action("Index", "Appointments", new { Status = "Pending" }))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bu ayki ciro", Model.MonthRevenue.ToString("C0"), "bi-cash-coin", "pv-icon-sky", Url.Action("Index", "Reports"), "Tamamlanan randevular")' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Evcil hayvan", Model.PetCount.ToString(), "bi-heart", "pv-icon-lavender", Url.Action("Index", "Pets"))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Üye", Model.MemberCount.ToString(), "bi-people", "pv-icon-green", Url.Action("Index", "Owners", new { role = RoleNames.Member }))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Veteriner", Model.VeterinarianCount.ToString(), "bi-person-badge", "pv-icon-peach", Url.Action("Index", "Veterinarians"))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Klinik", Model.ClinicCount.ToString(), "bi-hospital", "pv-icon-sky", Url.Action("Index", "Clinics"))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Hizmet", Model.ServiceCount.ToString(), "bi-clipboard2-pulse", "pv-icon-lavender", Url.Action("Index", "Services"))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bugünkü randevular", Model.TodayAppointmentCount.ToString(), "bi-calendar-day", "pv-icon-navy", Url.Action("Index", "Appointments", new { From = DateTime.Today.ToString("yyyy-MM-dd"), To = DateTime.Today.ToString("yyyy-MM-dd") }))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Onay bekleyen", Model.PendingAppointmentCount.ToString(), "bi-hourglass-split", "pv-icon-caramel", Url.Action("Index", "Appointments", new { Status = "Pending" }))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bu ayki ciro", Model.MonthRevenue.ToString("C0"), "bi-cash-coin", "pv-icon-slate", Url.Action("Index", "Reports"), "Tamamlanan randevular")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Evcil hayvan", Model.PetCount.ToString(), "bi-heart", "pv-icon-sand", Url.Action("Index", "Pets"))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Üye", Model.MemberCount.ToString(), "bi-people", "pv-icon-navy", Url.Action("Index", "Owners", new { role = RoleNames.Member }))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Veteriner", Model.VeterinarianCount.ToString(), "bi-person-badge", "pv-icon-caramel", Url.Action("Index", "Veterinarians"))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Klinik", Model.ClinicCount.ToString(), "bi-hospital", "pv-icon-slate", Url.Action("Index", "Clinics"))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Hizmet", Model.ServiceCount.ToString(), "bi-clipboard2-pulse", "pv-icon-sand", Url.Action("Index", "Services"))' /></div>
 </div>
 
 @* Grafik verileri REST API'den (GET /api/reports/dashboard) jQuery ile alınır — oturum çerezi kullanılır. *@

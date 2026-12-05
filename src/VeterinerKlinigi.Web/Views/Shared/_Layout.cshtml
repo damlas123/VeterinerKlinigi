@@ -1,30 +1,65 @@
 ﻿<!DOCTYPE html>
 <html lang="tr">
+@{
+    // SEO: her sayfa kendi başlığını (Title) ve açıklamasını (Description) ViewData ile verir.
+    var pageTitle = ViewData["Title"] as string;
+    var fullTitle = string.IsNullOrEmpty(pageTitle) ? "PatiVet Veteriner Kliniği" : $"{pageTitle} | PatiVet Veteriner Kliniği";
+    var description = ViewData["Description"] as string
+        ?? "PatiVet Sakarya veteriner kliniği: online randevu, aşı takvimi, muayene geçmişi ve uzman veteriner hekimler. Kedi, köpek, kuş ve egzotik hayvanlar için.";
+    var canonical = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
+    var ogImage = $"{Context.Request.Scheme}://{Context.Request.Host}{ViewData["OgImage"] as string ?? PhotoCatalog.Hero.Url}";
+    // Panel sayfaları ve formlar arama motorlarında listelenmesin.
+    var noIndex = ViewContext.RouteData.Values["area"] is string || ViewData["NoIndex"] is true;
+}
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="PatiVet - Veteriner kliniği randevu ve hasta takip sistemi" />
-    <title>@ViewData["Title"] | PatiVet</title>
+    <title>@fullTitle</title>
+    <meta name="description" content="@description" />
+    @if (noIndex)
+    {
+        <meta name="robots" content="noindex, nofollow" />
+    }
+    else
+    {
+        <link rel="canonical" href="@canonical" />
+    }
+    <meta name="theme-color" content="#1f2a44" />
 
-    <link rel="icon" type="image/svg+xml" href="~/img/pativet-logo.svg" />
-    <script type="importmap"></script>
+    @* Sosyal medyada paylaşıldığında görünen kart (Open Graph / Twitter) *@
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="PatiVet" />
+    <meta property="og:title" content="@fullTitle" />
+    <meta property="og:description" content="@description" />
+    <meta property="og:url" content="@canonical" />
+    <meta property="og:image" content="@ogImage" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="~/img/pativet-logo.svg" asp-append-version="true" />
+
+    @* Yazı tipleri önceden yüklenir: başlıklar "yanıp sönmeden" görünür. *@
+    <link rel="preload" href="~/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
     @* Kütüphaneler wwwroot/lib altında; internet bağlantısı olmadan da çalışır *@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    @await RenderSectionAsync("Head", required: false)
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" id="pvTop">
+    <a class="pv-skip-link" href="#pvMain">İçeriğe geç</a>
 
     @* sticky-top header'a verilir: yapışkan (sticky) öğe, kapsayıcısının sınırları içinde kalır.
        nav'a verilseydi kapsayıcısı olan header kadar yer kaplayıp sayfayla birlikte kayardı. *@
     <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg pv-navbar">
+        <nav class="navbar navbar-expand-xl pv-navbar" aria-label="Ana menü">
             <div class="container-fluid px-lg-4">
-                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
-                    <img src="~/img/pativet-logo.svg" alt="" width="36" height="36" />
-                    <span>Pati<span class="text-primary">Vet</span></span>
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index" aria-label="PatiVet ana sayfa">
+                    <img src="~/img/pativet-logo.svg" asp-append-version="true" alt="" width="34" height="34" />
+                    <span>Pati<span class="pv-brand-accent">Vet</span></span>
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pvMainNav"
@@ -33,32 +68,14 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="pvMainNav">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
-                                <i class="bi bi-house-heart me-1"></i>Ana Sayfa
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="About">
-                                <i class="bi bi-info-circle me-1"></i>Hakkımızda
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Catalog" asp-action="Services">
-                                <i class="bi bi-clipboard2-pulse me-1"></i>Hizmetlerimiz
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Catalog" asp-action="Veterinarians">
-                                <i class="bi bi-person-badge me-1"></i>Veterinerlerimiz
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Contact">
-                                <i class="bi bi-telephone me-1"></i>İletişim
-                            </a>
-                        </li>
+                    <ul class="navbar-nav mx-auto mb-2 mb-xl-0">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="About">Hakkımızda</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Catalog" asp-action="Services">Hizmetler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Catalog" asp-action="Veterinarians">Veterinerler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reviews" asp-action="Index">Yorumlar</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Gallery">Galeri</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Faq">SSS</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Contact">İletişim</a></li>
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
@@ -66,7 +83,7 @@
         </nav>
     </header>
 
-    <main role="main" class="flex-grow-1">
+    <main id="pvMain" class="flex-grow-1" tabindex="-1">
         @RenderBody()
     </main>
 
@@ -79,7 +96,7 @@
             <div class="modal-content pv-modal">
                 <div class="modal-body p-4">
                     <div class="d-flex align-items-start gap-3">
-                        <div class="pv-icon pv-icon-peach flex-shrink-0"><i class="bi bi-exclamation-triangle"></i></div>
+                        <div class="pv-icon pv-icon-caramel flex-shrink-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
                         <div>
                             <h2 class="h5 mb-1" id="pvConfirmTitle">Emin misiniz?</h2>
                             <p class="mb-0 text-body-secondary" id="pvConfirmText"></p>
@@ -94,18 +111,20 @@
         </div>
     </div>
 
-    <footer class="pv-footer mt-5">
-        <div class="container py-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <img src="~/img/pativet-logo.svg" alt="" width="24" height="24" />
-                <span class="fw-semibold">PatiVet</span>
-                <span class="text-body-secondary small">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+    @if (ViewContext.RouteData.Values["area"] is string)
+    {
+        @* Panellerde sade alt bilgi: çalışma alanı kalabalıklaşmasın. *@
+        <footer class="border-top py-3 small text-body-secondary">
+            <div class="container-fluid px-lg-4 d-flex flex-wrap justify-content-between gap-2">
+                <span>&copy; @DateTime.Now.Year PatiVet Veteriner Kliniği</span>
+                <span><a asp-area="" asp-controller="Home" asp-action="Faq">Yardım (SSS)</a> · <a asp-area="" asp-controller="Home" asp-action="Contact">İletişim</a></span>
             </div>
-            <div class="text-body-secondary small">
-                &copy; @DateTime.Now.Year &middot; Sakarya Üniversitesi Web Programlama Projesi
-            </div>
-        </div>
-    </footer>
+        </footer>
+    }
+    else
+    {
+        @await Component.InvokeAsync("SiteFooter")
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

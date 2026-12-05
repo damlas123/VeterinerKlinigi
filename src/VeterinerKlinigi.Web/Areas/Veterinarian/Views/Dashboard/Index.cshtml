@@ -15,10 +15,10 @@
 }
 
 @* ---------------- Karşılama ---------------- *@
-<section class="pv-hero-card pv-hero-vet mb-4">
+<section class="pv-welcome pv-hero-vet mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <div class="pv-hero-eyebrow"><i class="bi bi-heart-pulse me-1"></i>@Model.ClinicName · @Model.Specialty</div>
+            <div class="pv-hero-eyebrow"><i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>@Model.ClinicName · @Model.Specialty</div>
             <h1 class="h3 mb-1">@greeting, @firstName</h1>
             <p class="mb-0 opacity-75">@DateTime.Today.ToString("dd MMMM yyyy dddd")</p>
         </div>
@@ -39,18 +39,18 @@
                     <h2 class="h6 text-uppercase text-body-secondary mb-0 pv-section-label">Sıradaki hasta</h2>
                     @if (next?.CheckedInAt is not null)
                     {
-                        <span class="badge rounded-pill pv-status pv-status-approved"><i class="bi bi-person-check me-1"></i>Bekleme salonunda</span>
+                        <span class="badge rounded-pill pv-status pv-status-approved"><i class="bi bi-person-check me-1" aria-hidden="true"></i>Bekleme salonunda</span>
                     }
                     else if (next is not null)
                     {
-                        <span class="badge rounded-pill pv-status pv-status-pending"><i class="bi bi-clock me-1"></i>Henüz gelmedi</span>
+                        <span class="badge rounded-pill pv-status pv-status-pending"><i class="bi bi-clock me-1" aria-hidden="true"></i>Henüz gelmedi</span>
                     }
                 </div>
 
                 @if (next is null)
                 {
                     <div class="pv-empty py-4">
-                        <i class="bi bi-cup-hot"></i>
+                        <i class="bi bi-cup-hot" aria-hidden="true"></i>
                         <p class="mb-0">Bugün için bekleyen hasta yok.</p>
                     </div>
                 }
@@ -64,29 +64,29 @@
                         <div class="flex-grow-1">
                             <div class="fs-4 fw-bold lh-sm">@next.PetName</div>
                             <div class="text-body-secondary mb-2">@DisplayText.Species(next.Species) · Sahibi: @next.OwnerName</div>
-                            <div class="mb-2"><i class="bi bi-clipboard2-pulse me-1 text-primary"></i>@next.ServiceName</div>
+                            <div class="mb-2"><i class="bi bi-clipboard2-pulse me-1 text-primary" aria-hidden="true"></i>@next.ServiceName</div>
                             @if (!string.IsNullOrWhiteSpace(next.OwnerNote))
                             {
-                                <div class="pv-note small mb-2"><i class="bi bi-chat-left-quote me-1"></i>@next.OwnerNote</div>
+                                <div class="pv-note small mb-2"><i class="bi bi-chat-left-quote me-1" aria-hidden="true"></i>@next.OwnerNote</div>
                             }
                             @if (next.CheckedInAt is not null)
                             {
                                 var waited = (int)Math.Max(0, (now - next.CheckedInAt.Value).TotalMinutes);
-                                <div class="small text-success mb-3"><i class="bi bi-person-check me-1"></i>@next.CheckedInAt.Value.ToString("HH:mm")'de geldi · @waited dk'dır bekliyor</div>
+                                <div class="small text-success mb-3"><i class="bi bi-person-check me-1" aria-hidden="true"></i>@next.CheckedInAt.Value.ToString("HH:mm")'de geldi · @waited dk'dır bekliyor</div>
                             }
                             else
                             {
-                                <div class="small text-body-secondary mb-3"><i class="bi bi-info-circle me-1"></i>Hasta geldiğinde sekreter "Geldi" işaretleyince muayeneyi tamamlayabilirsiniz.</div>
+                                <div class="small text-body-secondary mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Hasta geldiğinde sekreter "Geldi" işaretleyince muayeneyi tamamlayabilirsiniz.</div>
                             }
                             <div class="d-flex flex-wrap gap-2">
                                 @if (next.CheckedInAt is not null)
                                 {
                                     <a asp-controller="Appointments" asp-action="Complete" asp-route-id="@next.Id" class="btn btn-primary rounded-pill px-4">
-                                        <i class="bi bi-clipboard2-check me-1"></i>Muayeneyi tamamla
+                                        <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Muayeneyi tamamla
                                     </a>
                                 }
                                 <a asp-controller="Patients" asp-action="Details" asp-route-id="@next.PetId" class="btn btn-outline-primary rounded-pill">
-                                    <i class="bi bi-journal-medical me-1"></i>Sağlık geçmişi
+                                    <i class="bi bi-journal-medical me-1" aria-hidden="true"></i>Sağlık geçmişi
                                 </a>
                                 <a asp-controller="Appointments" asp-action="Details" asp-route-id="@next.Id" class="btn btn-light rounded-pill">Randevu detayı</a>
                             </div>
@@ -105,7 +105,7 @@
                 @if (Model.WaitingRoom.Count == 0)
                 {
                     <div class="pv-empty py-4">
-                        <i class="bi bi-door-open"></i>
+                        <i class="bi bi-door-open" aria-hidden="true"></i>
                         <p class="mb-0">Şu an bekleyen hasta yok.</p>
                     </div>
                 }
@@ -142,7 +142,7 @@
                 </div>
                 @if (Model.TodayAppointments.Count == 0)
                 {
-                    <div class="pv-empty py-4"><i class="bi bi-calendar-check"></i><p class="mb-0">Bugün randevunuz yok.</p></div>
+                    <div class="pv-empty py-4"><i class="bi bi-calendar-check" aria-hidden="true"></i><p class="mb-0">Bugün randevunuz yok.</p></div>
                 }
                 else
                 {
@@ -173,7 +173,7 @@
                                         <div class="d-flex align-items-center gap-2">
                                             @if (a.CheckedInAt is not null && a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
                                             {
-                                                <span class="small text-success"><i class="bi bi-person-check"></i> Geldi</span>
+                                                <span class="small text-success"><i class="bi bi-person-check" aria-hidden="true"></i> Geldi</span>
                                                 <a asp-controller="Appointments" asp-action="Complete" asp-route-id="@a.Id" class="btn btn-sm btn-primary rounded-pill">Tamamla</a>
                                             }
                                             else
@@ -218,7 +218,7 @@
                     <div class="col-6">
                         <a asp-controller="Patients" asp-action="Index" class="pv-metric d-block text-decoration-none">
                             <div class="pv-metric-value">@Model.PatientCount</div>
-                            <div class="pv-metric-label">Hastalarım <i class="bi bi-chevron-right"></i></div>
+                            <div class="pv-metric-label">Hastalarım <i class="bi bi-chevron-right" aria-hidden="true"></i></div>
                         </a>
                     </div>
                 </div>
@@ -240,7 +240,7 @@
                 </div>
                 @if (Model.PendingAppointments.Count == 0)
                 {
-                    <div class="pv-empty py-3"><i class="bi bi-check2-all"></i><p class="mb-0">Onay bekleyen randevu yok.</p></div>
+                    <div class="pv-empty py-3"><i class="bi bi-check2-all" aria-hidden="true"></i><p class="mb-0">Onay bekleyen randevu yok.</p></div>
                 }
                 else
                 {
@@ -275,7 +275,7 @@
                 </div>
                 @if (Model.UpcomingVaccinations.Count == 0)
                 {
-                    <div class="pv-empty py-3"><i class="bi bi-capsule"></i><p class="mb-0">Önümüzdeki 30 günde aşı yok.</p></div>
+                    <div class="pv-empty py-3"><i class="bi bi-capsule" aria-hidden="true"></i><p class="mb-0">Önümüzdeki 30 günde aşı yok.</p></div>
                 }
                 else
                 {

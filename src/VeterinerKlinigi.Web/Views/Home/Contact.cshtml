@@ -1,39 +1,68 @@
 @model List<ClinicDto>
 @{
     ViewData["Title"] = "İletişim";
+    ViewData["Description"] = "PatiVet kliniklerinin adres, telefon, e-posta ve çalışma saatleri. Online randevu alın veya bize geri bildirim gönderin.";
 }
 
-<section class="container py-5">
-    <div class="text-center mb-5">
-        <span class="badge rounded-pill pv-badge mb-3"><i class="bi bi-telephone me-1"></i>İletişim</span>
-        <h1 class="fw-bold">Bize ulaşın</h1>
-        <p class="text-body-secondary">Randevu için online sistemi kullanabilir veya kliniklerimizi arayabilirsiniz.</p>
+<section class="pv-page-head">
+    <div class="container">
+        <nav aria-label="Sayfa konumu">
+            <ol class="breadcrumb pv-breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Ana sayfa</a></li>
+                <li class="breadcrumb-item active" aria-current="page">İletişim</li>
+            </ol>
+        </nav>
+        <span class="pv-eyebrow">İletişim</span>
+        <h1 class="mb-2">Bize ulaşın</h1>
+        <p class="lead mb-0">Randevu için online sistemi kullanabilir veya kliniklerimizi arayabilirsiniz.</p>
     </div>
+</section>
 
-    <div class="row g-4 justify-content-center">
+<section class="container py-5">
+    <div class="row g-4">
         @foreach (var c in Model)
         {
-            <div class="col-md-6 col-lg-5">
+            var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(c.Address);
+            <div class="col-md-6">
                 <div class="card pv-card h-100">
                     <div class="card-body p-4">
-                        <h5 class="mb-3"><i class="bi bi-hospital me-2 text-primary"></i>@c.Name</h5>
-                        <ul class="list-unstyled d-grid gap-2 mb-0">
-                            <li><i class="bi bi-geo-alt me-2 text-primary"></i>@c.Address</li>
-                            <li><i class="bi bi-telephone me-2 text-primary"></i><a href="tel:@c.Phone.Replace(" ", "")">@c.Phone</a></li>
+                        <h2 class="h5 mb-3">@c.Name</h2>
+                        <ul class="list-unstyled d-grid gap-2 mb-4">
+                            <li><i class="bi bi-geo-alt me-2 text-caramel" aria-hidden="true"></i>@c.Address</li>
+                            <li><i class="bi bi-telephone me-2 text-caramel" aria-hidden="true"></i><a href="tel:@c.Phone.Replace(" ", "")">@c.Phone</a></li>
                             @if (!string.IsNullOrEmpty(c.Email))
                             {
-                                <li><i class="bi bi-envelope me-2 text-primary"></i><a href="mailto:@c.Email">@c.Email</a></li>
+                                <li><i class="bi bi-envelope me-2 text-caramel" aria-hidden="true"></i><a href="mailto:@c.Email">@c.Email</a></li>
                             }
-                            <li><i class="bi bi-clock me-2 text-primary"></i>Her gün @c.OpeningTime.ToString("HH:mm") - @c.ClosingTime.ToString("HH:mm")
-                                <span class="small text-body-secondary">(hekimlerin çalışma günleri farklılık gösterebilir)</span></li>
+                            <li><i class="bi bi-clock me-2 text-caramel" aria-hidden="true"></i>Her gün @c.OpeningTime.ToString("HH:mm")–@c.ClosingTime.ToString("HH:mm")
+                                <span class="small text-body-secondary d-block ms-4">Hekimlerin çalışma günleri farklılık gösterebilir.</span></li>
                         </ul>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="tel:@c.Phone.Replace(" ", "")" class="btn btn-primary rounded-pill"><i class="bi bi-telephone me-1" aria-hidden="true"></i>Ara</a>
+                            <a href="@mapUrl" target="_blank" rel="noopener" class="btn btn-light rounded-pill"><i class="bi bi-map me-1" aria-hidden="true"></i>Yol tarifi</a>
+                        </div>
                     </div>
                 </div>
             </div>
         }
     </div>
 
-    <div class="text-center mt-5">
-        <a asp-controller="Panel" asp-action="Index" class="btn btn-primary btn-lg rounded-pill px-4"><i class="bi bi-calendar-plus me-2"></i>Online randevu al</a>
+    <div class="row g-4 mt-1">
+        <div class="col-md-6">
+            <div class="card pv-card h-100 p-4">
+                <div class="pv-icon pv-icon-navy mb-3"><i class="bi bi-calendar-plus" aria-hidden="true"></i></div>
+                <h2 class="h5">Online randevu</h2>
+                <p class="text-body-secondary">Hizmeti, hekimi ve boş saati seçerek 7/24 randevu oluşturun.</p>
+                <a asp-area="Member" asp-controller="Appointments" asp-action="Create" class="btn btn-outline-primary rounded-pill align-self-start">Randevu al</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card pv-card h-100 p-4">
+                <div class="pv-icon pv-icon-caramel mb-3"><i class="bi bi-chat-heart" aria-hidden="true"></i></div>
+                <h2 class="h5">Geri bildirim</h2>
+                <p class="text-body-secondary">Deneyiminizi yıldız puanıyla paylaşın; görüşleriniz hizmetimizi geliştirir.</p>
+                <a asp-controller="Reviews" asp-action="Index" asp-fragment="yorum-yaz" class="btn btn-outline-primary rounded-pill align-self-start">Yorum yaz</a>
+            </div>
+        </div>
     </div>
 </section>

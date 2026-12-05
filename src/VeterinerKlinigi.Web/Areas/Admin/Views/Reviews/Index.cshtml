@@ -1,0 +1,77 @@
+@model List<ReviewAdminDto>
+@{
+    ViewData["Title"] = "Müşteri yorumları";
+    var rating = ViewData["Rating"] as int?;
+    var summary = (ReviewSummaryDto)ViewData["Summary"]!;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Müşteri yorumları</h1>
+        <p class="text-body-secondary mb-0">Uygunsuz yorumları yayından kaldırın; kaldırılan yorumlar ortalama puana katılmaz.</p>
+    </div>
+    @if (summary.Count > 0)
+    {
+        <div class="d-flex align-items-center gap-2">
+            <span class="fs-3 fw-bold">@summary.Average.ToString("0.0")</span>
+            <span><partial name="_Stars" model="summary.Average" /><span class="d-block small text-body-secondary">@summary.Count yayındaki yorum</span></span>
+        </div>
+    }
+</div>
+
+<div class="card pv-card">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+            <nav class="pv-filter-chips" aria-label="Puana göre filtrele">
+                <a class="pv-chip @(rating is null ? "active" : "")" asp-area="Admin" asp-action="Index">Tümü</a>
+                @for (var s = 5; s >= 1; s--)
+                {
+                    <a class="pv-chip @(rating == s ? "active" : "")" asp-area="Admin" asp-action="Index" asp-route-rating="@s" aria-label="@s yıldız">@s <i class="bi bi-star-fill" aria-hidden="true"></i></a>
+                }
+            </nav>
+            <div class="pv-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="form-control" placeholder="Yorumlarda ara" aria-label="Yorumlarda ara" data-table-search="#reviewTable" />
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table pv-table align-middle mb-0" id="reviewTable">
+                <thead>
+                    <tr><th>Üye</th><th>Puan</th><th>Yorum</th><th>Hekim</th><th>Tarih</th><th>Durum</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="7" class="pv-empty"><i class="bi bi-chat-square" aria-hidden="true"></i>Yorum bulunamadı.</td></tr>
+                    }
+                    @foreach (var r in Model)
+                    {
+                        <tr class="@(r.IsPublished ? "" : "opacity-50")">
+                            <td><div class="fw-semibold">@r.AuthorFullName</div><div class="small text-body-secondary">@r.AuthorEmail</div></td>
+                            <td class="text-nowrap"><partial name="_Stars" model="r.Rating * 1.0" /></td>
+                            <td class="small" style="max-width: 28rem;">@r.Comment</td>
+                            <td class="small">@(r.VeterinarianName ?? "Genel")</td>
+                            <td class="small text-nowrap">@r.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            <td>@if (r.IsPublished) { <span class="badge pv-status pv-status-completed">Yayında</span> } else { <span class="badge pv-status pv-status-cancelled">Kaldırıldı</span> }</td>
+                            <td class="text-end text-nowrap">
+                                <form asp-area="Admin" asp-action="SetPublished" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="isPublished" value="@((!r.IsPublished).ToString().ToLowerInvariant())" />
+                                    <input type="hidden" name="rating" value="@rating" />
+                                    <button type="submit" class="btn btn-sm btn-light rounded-pill" title="@(r.IsPublished ? "Yayından kaldır" : "Tekrar yayınla")" aria-label="@(r.IsPublished ? "Yayından kaldır" : "Tekrar yayınla")">
+                                        <i class="bi @(r.IsPublished ? "bi-eye-slash" : "bi-eye")" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                                <form asp-area="Admin" asp-action="Delete" method="post" class="d-inline" data-confirm="Bu yorum kalıcı olarak silinecek. Emin misiniz?" data-confirm-button="Evet, sil">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="rating" value="@rating" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Sil" aria-label="Sil"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

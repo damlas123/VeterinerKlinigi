@@ -9,7 +9,7 @@
             <div class="card pv-card pv-auth-card">
                 <div class="card-body p-4 p-md-5">
                     <div class="text-center mb-4">
-                        <img src="~/img/pativet-logo.svg" alt="" width="56" height="56" class="mb-3" />
+                        <img src="~/img/pativet-logo.svg" asp-append-version="true" alt="" width="56" height="56" class="mb-3" />
                         <h1 class="h3 mb-1">Tekrar hoş geldiniz</h1>
                         <p class="text-body-secondary mb-0">Hesabınıza giriş yapın</p>
                     </div>
@@ -33,7 +33,7 @@
                             <label asp-for="RememberMe" class="form-check-label"></label>
                         </div>
                         <button type="submit" class="btn btn-primary btn-lg rounded-pill w-100">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Giriş yap
+                            <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Giriş yap
                         </button>
                     </form>
 

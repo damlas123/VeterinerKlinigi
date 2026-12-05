@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Business.Abstract;
@@ -240,11 +240,12 @@ public class VeterinarianManager : ManagerBase, IVeterinarianService
         }
 
         var hasHistory = await Veterinarians.QueryNoTracking()
-            .AnyAsync(v => v.Id == id && (v.Appointments.Any() || v.ExaminationNotes.Any() || v.Vaccinations.Any()), cancellationToken);
+            .AnyAsync(v => v.Id == id && (v.Appointments.Any() || v.ExaminationNotes.Any() || v.Vaccinations.Any()), cancellationToken)
+            || await Repo<Review>().QueryNoTracking().AnyAsync(r => r.VeterinarianId == id, cancellationToken);
 
         if (hasHistory)
         {
-            // Randevu, muayene notu veya aşı geçmişi olan hekim silinmez; arşivlenir ve yeni randevu alamaz.
+            // Randevu, muayene notu, aşı veya yorum geçmişi olan hekim silinmez; arşivlenir ve yeni randevu alamaz.
             veterinarian.IsActive = false;
             await UnitOfWork.SaveChangesAsync(cancellationToken);
             return ServiceResult<DeleteOutcome>.Success(DeleteOutcome.Archived,

@@ -9,7 +9,7 @@
             <div class="card pv-card pv-auth-card">
                 <div class="card-body p-4 p-md-5">
                     <div class="text-center mb-4">
-                        <img src="~/img/pativet-logo.svg" alt="" width="56" height="56" class="mb-3" />
+                        <img src="~/img/pativet-logo.svg" asp-append-version="true" alt="" width="56" height="56" class="mb-3" />
                         <h1 class="h3 mb-1">Üye olun</h1>
                         <p class="text-body-secondary mb-0">Evcil hayvanlarınızı ekleyin, online randevu alın</p>
                     </div>
@@ -48,7 +48,7 @@
                                 <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                             </div>
                             <div class="col-12">
-                                <div class="form-text"><i class="bi bi-shield-lock me-1"></i>Parola en az 8 karakter olmalı; büyük harf, küçük harf ve rakam içermelidir.</div>
+                                <div class="form-text"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Parola en az 8 karakter olmalı; büyük harf, küçük harf ve rakam içermelidir.</div>
                             </div>
                             <div class="col-12">
                                 <div class="form-check">
@@ -59,7 +59,7 @@
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary btn-lg rounded-pill w-100 mt-4">
-                            <i class="bi bi-person-plus me-2"></i>Kayıt ol
+                            <i class="bi bi-person-plus me-2" aria-hidden="true"></i>Kayıt ol
                         </button>
                     </form>
 

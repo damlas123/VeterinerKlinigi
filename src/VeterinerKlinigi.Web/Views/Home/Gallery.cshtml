@@ -1,0 +1,49 @@
+@model IReadOnlyList<(SitePhoto Photo, string Layout)>
+@{
+    ViewData["Title"] = "Galeri";
+    ViewData["Description"] = "PatiVet kliniğinden fotoğraflar: muayene anları ve sevimli hastalarımız. Kedi, köpek, kuş ve tavşan bakımına dair kısa bilgiler.";
+}
+
+<section class="pv-page-head">
+    <div class="container">
+        <nav aria-label="Sayfa konumu">
+            <ol class="breadcrumb pv-breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Ana sayfa</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Galeri</li>
+            </ol>
+        </nav>
+        <span class="pv-eyebrow">Galeri</span>
+        <h1 class="mb-2">Kliniğimizden kareler</h1>
+        <p class="lead mb-0">Muayene masasından bekleme salonuna, dostlarımızın en güzel halleri. Her fotoğrafın altında küçük bir bakım notu var.</p>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="pv-gallery">
+        @foreach (var (photo, layout) in Model)
+        {
+            <button type="button" class="pv-gallery-item @layout" data-lightbox="@photo.Url" data-caption="@photo.Caption — Fotoğraf: @photo.Author (@photo.License)"
+                    aria-label="Büyüt: @photo.Alt">
+                <img src="@photo.Url" alt="@photo.Alt" loading="lazy" />
+                <figcaption>@photo.Caption</figcaption>
+            </button>
+        }
+    </div>
+    <p class="small text-body-secondary mt-4 mb-0">
+        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Fotoğraflar Wikimedia Commons'tan özgür lisanslarla kullanılmıştır.
+        <a asp-action="Credits">Fotoğrafçılar ve lisanslar</a>
+    </p>
+</section>
+
+@* Büyük görüntü penceresi (site.js → [data-lightbox]) *@
+<div class="modal fade pv-lightbox" id="pvLightbox" tabindex="-1" aria-label="Fotoğraf görüntüleyici" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="d-flex justify-content-end mb-2">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <img id="pvLightboxImg" src="" alt="" />
+            <p id="pvLightboxCaption" class="text-white text-center small mt-2 mb-0"></p>
+        </div>
+    </div>
+</div>

@@ -4,12 +4,12 @@
 // =====================================================================
 
 window.PatiCharts = (function () {
-    var palette = ['#2e9e6b', '#f2a65a', '#5aa9d6', '#9b7fd1', '#e07a7a', '#8fbfa9', '#c9b458'];
+    var palette = ['#1f2a44', '#b5764a', '#5c7a9e', '#d8c6ab', '#9a4f3f', '#8c8478', '#c9973f'];
     var money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
     var charts = {};
 
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-    Chart.defaults.color = '#5b7a70';
+    Chart.defaults.color = '#6b6760';
 
     // Aynı canvas'a tekrar çizilirken (rapor yenileme) eski grafik yok edilir.
     function draw(canvasId, config) {
@@ -32,8 +32,8 @@ window.PatiCharts = (function () {
                 data: {
                     labels: items.map(function (x) { return x.month; }),
                     datasets: [
-                        { type: 'bar', label: 'Randevu', data: items.map(function (x) { return x.appointmentCount; }), backgroundColor: '#cfeadd', borderRadius: 8, yAxisID: 'y' },
-                        { type: 'line', label: 'Ciro', data: items.map(function (x) { return x.revenue; }), borderColor: '#2e9e6b', backgroundColor: '#2e9e6b', tension: 0.35, yAxisID: 'y1' }
+                        { type: 'bar', label: 'Randevu', data: items.map(function (x) { return x.appointmentCount; }), backgroundColor: '#e3d6c2', borderRadius: 8, yAxisID: 'y' },
+                        { type: 'line', label: 'Ciro', data: items.map(function (x) { return x.revenue; }), borderColor: '#1f2a44', backgroundColor: '#1f2a44', tension: 0.35, yAxisID: 'y1' }
                     ]
                 },
                 options: {
@@ -67,7 +67,7 @@ window.PatiCharts = (function () {
                 type: 'bar',
                 data: {
                     labels: items.map(function (x) { return x.label; }),
-                    datasets: [{ label: label, data: items.map(function (x) { return x.count; }), backgroundColor: '#2e9e6b', borderRadius: 8 }]
+                    datasets: [{ label: label, data: items.map(function (x) { return x.count; }), backgroundColor: '#1f2a44', borderRadius: 8 }]
                 },
                 options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
             });

@@ -5,29 +5,29 @@
     var today = DateOnly.FromDateTime(DateTime.Today);
 }
 
-<section class="pv-hero-card mb-4">
+<section class="pv-welcome mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <div class="pv-hero-eyebrow"><i class="bi bi-house-heart me-1"></i>Üye Paneli</div>
+            <div class="pv-hero-eyebrow"><i class="bi bi-house-heart me-1" aria-hidden="true"></i>Üye Paneli</div>
             <h1 class="h3 mb-1">Merhaba, @fullName</h1>
             <p class="mb-0 opacity-75">Patili dostlarınızın randevuları ve aşıları tek ekranda.</p>
         </div>
-        <a asp-controller="Appointments" asp-action="Create" class="btn btn-light rounded-pill px-4"><i class="bi bi-calendar-plus me-1"></i>Randevu al</a>
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-light rounded-pill px-4"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Randevu al</a>
     </div>
 </section>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Evcil hayvanlarım", Model.PetCount.ToString(), "bi-heart", "pv-icon-green", Url.Action("Index", "Pets"))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Yaklaşan randevu", Model.UpcomingAppointmentCount.ToString(), "bi-calendar-check", "pv-icon-sky", Url.Action("Index", "Appointments"))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Onay bekleyen", Model.PendingAppointmentCount.ToString(), "bi-hourglass-split", "pv-icon-peach", Url.Action("Index", "Appointments", new { Status = "Pending" }))' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Yaklaşan / geciken aşı", Model.DueVaccinationCount.ToString(), "bi-capsule", "pv-icon-lavender", Url.Action("Index", "Vaccinations"))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Evcil hayvanlarım", Model.PetCount.ToString(), "bi-heart", "pv-icon-navy", Url.Action("Index", "Pets"))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Yaklaşan randevu", Model.UpcomingAppointmentCount.ToString(), "bi-calendar-check", "pv-icon-slate", Url.Action("Index", "Appointments"))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Onay bekleyen", Model.PendingAppointmentCount.ToString(), "bi-hourglass-split", "pv-icon-caramel", Url.Action("Index", "Appointments", new { Status = "Pending" }))' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Yaklaşan / geciken aşı", Model.DueVaccinationCount.ToString(), "bi-capsule", "pv-icon-sand", Url.Action("Index", "Vaccinations"))' /></div>
 </div>
 
 @if (Model.PetCount == 0)
 {
     <div class="card pv-card mb-4">
         <div class="card-body text-center py-5">
-            <div class="pv-icon pv-icon-green mb-3"><i class="bi bi-plus-lg"></i></div>
+            <div class="pv-icon pv-icon-navy mb-3"><i class="bi bi-plus-lg" aria-hidden="true"></i></div>
             <h2 class="h5">İlk evcil hayvanınızı ekleyin</h2>
             <p class="text-body-secondary">Randevu alabilmek için önce evcil hayvanınızın bilgilerini kaydedin.</p>
             <a asp-controller="Pets" asp-action="Create" class="btn btn-primary rounded-pill px-4">Evcil hayvan ekle</a>
@@ -55,12 +55,12 @@
                 @foreach (var p in Model.Pets)
                 {
                     <a asp-controller="Pets" asp-action="Details" asp-route-id="@p.Id" class="d-flex align-items-center gap-2 py-2 text-decoration-none text-reset border-bottom">
-                        @if (p.PhotoUrl is not null) { <img src="@p.PhotoUrl" alt="" class="pv-pet-thumb" /> } else { <span class="pv-pet-thumb pv-pet-placeholder"><i class="bi bi-heart"></i></span> }
+                        @if (p.PhotoUrl is not null) { <img src="@p.PhotoUrl" alt="" class="pv-pet-thumb" /> } else { <span class="pv-pet-thumb pv-pet-placeholder"><i class="bi bi-heart" aria-hidden="true"></i></span> }
                         <span class="flex-grow-1"><span class="fw-semibold">@p.Name</span><br /><span class="small text-body-secondary">@p.SpeciesName · @DisplayText.Age(p.BirthDate, today)</span></span>
-                        <i class="bi bi-chevron-right text-body-secondary"></i>
+                        <i class="bi bi-chevron-right text-body-secondary" aria-hidden="true"></i>
                     </a>
                 }
-                <a asp-controller="Pets" asp-action="Create" class="btn btn-sm btn-outline-primary rounded-pill mt-3"><i class="bi bi-plus-lg me-1"></i>Ekle</a>
+                <a asp-controller="Pets" asp-action="Create" class="btn btn-sm btn-outline-primary rounded-pill mt-3"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ekle</a>
             </div>
         </div>
         <div class="card pv-card">
@@ -68,7 +68,7 @@
                 <h2 class="h6 mb-3">Aşı hatırlatmaları</h2>
                 @if (Model.DueVaccinations.Count == 0)
                 {
-                    <p class="small text-body-secondary mb-0"><i class="bi bi-check2-circle me-1"></i>Önümüzdeki 30 gün içinde aşı yok.</p>
+                    <p class="small text-body-secondary mb-0"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Önümüzdeki 30 gün içinde aşı yok.</p>
                 }
                 else
                 {

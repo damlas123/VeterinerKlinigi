@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using VeterinerKlinigi.Data.Context;
@@ -53,6 +53,179 @@ public class DbSeeder
         if (options.CreateDemoData)
         {
             await SeedSecretaryAsync(options.DemoPassword);
+
+            // Yorumlar ve evcil hayvan fotoğrafları da sonradan eklendi; mevcut veritabanlarına da eklenir.
+            await SeedReviewsAsync(options.DemoPassword);
+            await SeedPetPhotosAsync();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // MÜŞTERİ YORUMLARI
+    // Yorumlar, veritabanındaki gerçek üye hesaplarına bağlıdır. Hekim yorumları sadece o hekimle
+    // tamamlanmış randevusu olan üyeler tarafından yazılabildiği için, yeni eklenen üyelerin her biri
+    // için bir evcil hayvan, tamamlanmış bir randevu ve muayene notu da oluşturulur.
+    // ------------------------------------------------------------------
+    private sealed record ReviewSeed(
+        string FirstName, string LastName, string Email, string Phone,
+        string PetName, PetSpecies Species, string Breed, int PetAgeMonths, decimal Weight,
+        string VetEmail, string ServiceName, int DaysAgo, int Hour, string Diagnosis, string Treatment,
+        int Rating, string Comment, string? GeneralComment = null, int GeneralRating = 0);
+
+    private static readonly ReviewSeed[] NewCustomers =
+    [
+        new("Zehra", "Aydın", "zehra.aydin@pativet.test", "0555 000 00 03",
+            "Bal", PetSpecies.Dog, "Golden Retriever", 30, 29.5m,
+            "ayse.yilmaz@pativet.test", "Genel Muayene", 52, 11, "Kulak kanalında hafif kızarıklık.", "Kulak damlası, 7 gün.",
+            5, "Ayşe Hanım Bal'ı çok sakin bir şekilde muayene etti, her adımı tek tek anlattı. Online randevu sayesinde hiç beklemedik."),
+        new("Emre", "Çelik", "emre.celik@pativet.test", "0555 000 00 04",
+            "Duman", PetSpecies.Cat, "British Shorthair", 42, 5.1m,
+            "zeynep.kaya@pativet.test", "Dermatoloji Muayenesi", 37, 14, "Alerjik dermatit.", "Hipoalerjenik mama ve krem.",
+            5, "Duman'ın aylardır süren kaşıntısını ilk muayenede çözdüler. Kontrol tarihini panelden takip etmek çok pratik."),
+        new("Deniz", "Yıldız", "deniz.yildiz@pativet.test", "0555 000 00 05",
+            "Fıstık", PetSpecies.Dog, "Beagle", 60, 12.4m,
+            "mehmet.demir@pativet.test", "Diş Taşı Temizliği", 26, 10, "Orta düzey diş taşı.", "Ultrasonik temizlik yapıldı.",
+            4, "Diş temizliği sorunsuz geçti, Fıstık aynı gün toparlandı. Ücret biraz yüksek ama işlem çok özenliydi."),
+        new("Ceren", "Aksoy", "ceren.aksoy@pativet.test", "0555 000 00 06",
+            "Limon", PetSpecies.Cat, "Tekir", 8, 3.2m,
+            "can.ozturk@pativet.test", "Karma Aşı", 17, 15, "Aşı öncesi muayene normal.", "Karma aşı uygulandı.",
+            4, "Can Bey yavru kedimiz Limon'a çok nazik davrandı. Aşı takvimini sistemden görebilmek büyük kolaylık.",
+            "Şube merkezi bir yerde ama otopark bulmak zor. Bunun dışında personel çok ilgili.", 3),
+        new("Oğuz", "Kurt", "oguz.kurt@pativet.test", "0555 000 00 07",
+            "Şans", PetSpecies.Dog, "Labrador Retriever", 20, 31.0m,
+            "mehmet.demir@pativet.test", "Kısırlaştırma", 9, 9, "Operasyon sorunsuz.", "Ağrı kesici 5 gün, dikiş kontrolü 10 gün sonra.",
+            5, "Operasyon öncesi ve sonrası her şey net anlatıldı, dikiş kontrolüne kadar telefonla bile bilgi verdiler.")
+    ];
+
+    private async Task SeedReviewsAsync(string demoPassword)
+    {
+        if (await _context.Reviews.AnyAsync())
+        {
+            return;
+        }
+
+        var today = DateOnly.FromDateTime(Now);
+        var vets = await _context.Veterinarians.Include(v => v.User).ToListAsync();
+        Veterinarian? Vet(string email) => vets.FirstOrDefault(v => v.User.Email == email);
+
+        async Task<Service?> ServiceOf(Veterinarian vet, string name) => await _context.Services
+            .FirstOrDefaultAsync(s => s.Name == name && s.VeterinarianServices.Any(vs => vs.VeterinarianId == vet.Id));
+
+        void AddReview(ApplicationUser user, Veterinarian? vet, int rating, string comment, DateTime createdAt)
+            => _context.Reviews.Add(new Review
+            {
+                UserId = user.Id, Veterinarian = vet, Rating = rating, Comment = comment, CreatedAt = createdAt, IsPublished = true
+            });
+
+        // ---------- Yeni üyeler: evcil hayvan + tamamlanmış randevu + yorum ----------
+        foreach (var item in NewCustomers)
+        {
+            var vet = Vet(item.VetEmail);
+            var service = vet is null ? null : await ServiceOf(vet, item.ServiceName);
+            if (vet is null || service is null)
+            {
+                continue; // Örnek hekimler silinmiş/değiştirilmişse bu yorumu atla.
+            }
+
+            var user = await _userManager.FindByEmailAsync(item.Email)
+                ?? await NewUserAsync(item.FirstName, item.LastName, item.Email, item.Phone, demoPassword, RoleNames.Member);
+
+            var pet = NewPet(user, item.PetName, item.Species, item.Breed, today.AddMonths(-item.PetAgeMonths), item.Weight);
+            var start = today.AddDays(-item.DaysAgo).ToDateTime(new TimeOnly(item.Hour, 0));
+            var appointment = NewAppointment(pet, vet, service, start, AppointmentStatus.Completed);
+            appointment.CheckedInAt = start.AddMinutes(-10);
+            appointment.ExaminationNote = new ExaminationNote
+            {
+                Veterinarian = vet,
+                Diagnosis = item.Diagnosis,
+                Treatment = item.Treatment,
+                CreatedAt = start.AddMinutes(service.Duration)
+            };
+
+            AddReview(user, vet, item.Rating, item.Comment, start.AddDays(1).AddHours(3));
+            if (item.GeneralComment is not null)
+            {
+                AddReview(user, null, item.GeneralRating, item.GeneralComment, start.AddDays(2).AddHours(1));
+            }
+        }
+
+        // ---------- İlk örnek üyeler (Elif ve Burak): mevcut randevularına göre yorumlar ----------
+        var elif = await _userManager.FindByEmailAsync("uye@pativet.test");
+        var burak = await _userManager.FindByEmailAsync("uye2@pativet.test");
+
+        if (elif is not null)
+        {
+            AddReview(elif, null, 5,
+                "Pamuk ve Karabaş'ın bütün aşılarını ve muayene notlarını tek ekrandan görebiliyorum. Hatırlatmalar sayesinde hiçbir aşıyı kaçırmadık.",
+                Now.AddDays(-10));
+            if (Vet("ayse.yilmaz@pativet.test") is { } ayse)
+            {
+                AddReview(elif, ayse, 5,
+                    "Karabaş'ın topallığını hemen fark edip tedavi planını sade bir dille anlattı. Yıllardır güvenle gittiğimiz hekimimiz.",
+                    Now.AddDays(-11));
+            }
+        }
+
+        if (burak is not null)
+        {
+            if (Vet("zeynep.kaya@pativet.test") is { } zeynep)
+            {
+                AddReview(burak, zeynep, 5,
+                    "Egzotik hayvan bakan hekim bulmak zor; Zeynep Hanım hem Maviş'i hem Tarçın'ı çok iyi tanıyor. Kesinlikle tavsiye ederim.",
+                    Now.AddDays(-5));
+            }
+
+            if (Vet("can.ozturk@pativet.test") is { } can)
+            {
+                AddReview(burak, can, 4,
+                    "Maviş'in kontrolünü hızlıca yaptı, sorularımızı sabırla yanıtladı. Şubede biraz beklememiz dışında her şey iyiydi.",
+                    Now.AddDays(-20));
+            }
+        }
+
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Örnek müşteri yorumları eklendi.");
+    }
+
+    // ------------------------------------------------------------------
+    // ÖRNEK EVCİL HAYVAN FOTOĞRAFLARI
+    // Fotoğrafı olmayan örnek hayvanlara wwwroot/img/pets altındaki gerçek fotoğraflar atanır.
+    // (Lisans bilgileri: wwwroot/img/KAYNAKLAR.md ve /gorsel-kaynaklari sayfası.)
+    // ------------------------------------------------------------------
+    private static readonly Dictionary<(string OwnerEmail, string PetName), string> SamplePetPhotos = new()
+    {
+        [("uye@pativet.test", "Pamuk")] = "/img/pets/pamuk.jpg",
+        [("uye@pativet.test", "Karabaş")] = "/img/pets/karabas.jpg",
+        [("uye2@pativet.test", "Maviş")] = "/img/pets/mavis.jpg",
+        [("uye2@pativet.test", "Tarçın")] = "/img/pets/tarcin.jpg",
+        [("zehra.aydin@pativet.test", "Bal")] = "/img/pets/bal.jpg",
+        [("emre.celik@pativet.test", "Duman")] = "/img/pets/duman.jpg",
+        [("deniz.yildiz@pativet.test", "Fıstık")] = "/img/pets/fistik.jpg",
+        [("ceren.aksoy@pativet.test", "Limon")] = "/img/pets/limon.jpg",
+        [("oguz.kurt@pativet.test", "Şans")] = "/img/pets/sans.jpg"
+    };
+
+    private async Task SeedPetPhotosAsync()
+    {
+        var emails = SamplePetPhotos.Keys.Select(k => k.OwnerEmail).Distinct().ToList();
+        var pets = await _context.Pets
+            .Where(p => p.PhotoUrl == null && emails.Contains(p.Owner.Email!))
+            .Select(p => new { Pet = p, p.Owner.Email })
+            .ToListAsync();
+
+        var changed = 0;
+        foreach (var row in pets)
+        {
+            if (SamplePetPhotos.TryGetValue((row.Email!, row.Pet.Name), out var url))
+            {
+                row.Pet.PhotoUrl = url;
+                changed++;
+            }
+        }
+
+        if (changed > 0)
+        {
+            await _context.SaveChangesAsync();
         }
     }
 

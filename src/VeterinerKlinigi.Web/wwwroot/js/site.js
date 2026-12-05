@@ -63,7 +63,7 @@ $(function () {
     var best = null;
     $sideLinks.each(function () {
         var linkPath = ($(this).attr("href") || "").toLowerCase().replace(/\/index$/, "").replace(/\/$/, "");
-        var isDashboard = /\/dashboard$/.test(linkPath) || /^\/(admin|veterinarian|member)$/.test(linkPath);
+        var isDashboard = /\/dashboard$/.test(linkPath) || /^\/(admin|veterinarian|secretary|member)$/.test(linkPath);
         var root = linkPath.replace(/\/dashboard$/, "");
         var matches = isDashboard
             ? currentPath === root || currentPath === root + "/dashboard"
@@ -211,4 +211,86 @@ $(function () {
     $('[data-bs-toggle="tooltip"]').each(function () {
         bootstrap.Tooltip.getOrCreateInstance(this);
     });
+
+    // ---------------------------------------------------------------
+    // Üst menü: sayfa kaydırılınca hafif gölge
+    // ---------------------------------------------------------------
+    var $navbar = $(".pv-navbar");
+    var onScroll = function () { $navbar.toggleClass("is-scrolled", window.scrollY > 8); };
+    $(window).on("scroll", onScroll);
+    onScroll();
+
+    // ---------------------------------------------------------------
+    // Kaydırınca beliren bölümler (.pv-reveal). Tarayıcı desteklemiyorsa veya kullanıcı
+    // "hareketi azalt" ayarını açtıysa içerik doğrudan görünür.
+    // ---------------------------------------------------------------
+    var reveal = document.querySelectorAll(".pv-reveal");
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if ("IntersectionObserver" in window && !reduceMotion) {
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: "0px 0px -8% 0px" });
+        reveal.forEach(function (el) { observer.observe(el); });
+    } else {
+        reveal.forEach(function (el) { el.classList.add("is-visible"); });
+    }
+
+    // ---------------------------------------------------------------
+    // <form data-auto-submit>: içindeki bir seçim değişince form gönderilir (filtreler).
+    // ---------------------------------------------------------------
+    $(document).on("change", "form[data-auto-submit] select", function () {
+        this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit();
+    });
+
+    // ---------------------------------------------------------------
+    // Yıldız seçici: seçilen puanın anlamını yanında yazar ("Mükemmel" gibi).
+    // ---------------------------------------------------------------
+    var starWords = ["", "Çok kötü", "Kötü", "Orta", "İyi", "Mükemmel"];
+    $(document).on("change", "[data-star-input] input[type=radio]", function () {
+        $(this).closest("fieldset").find("[data-star-hint]").text(starWords[parseInt(this.value, 10)] || "");
+    });
+
+    // ---------------------------------------------------------------
+    // <textarea data-char-counter="#sayac">: yazılan karakter sayısını gösterir.
+    // ---------------------------------------------------------------
+    $("[data-char-counter]").each(function () {
+        var $area = $(this);
+        var $counter = $($area.data("char-counter"));
+        var max = $area.attr("maxlength");
+        var update = function () { $counter.text($area.val().length + " / " + max); };
+        $area.on("input", update);
+        update();
+    });
+
+    // ---------------------------------------------------------------
+    // Galeri: fotoğrafa tıklanınca büyük hâli pencerede açılır.
+    // Pencere açıkken sol/sağ ok tuşları önceki/sonraki fotoğrafa geçer.
+    // ---------------------------------------------------------------
+    var lightboxEl = document.getElementById("pvLightbox");
+    if (lightboxEl) {
+        // Pencere <main> içinde kalırsa arka plan perdesi üstüne biner; body'ye taşınır.
+        document.body.appendChild(lightboxEl);
+        var lightboxIndex = 0;
+        var showLightboxItem = function (index) {
+            var $items = $("[data-lightbox]");
+            if ($items.length === 0) return;
+            lightboxIndex = (index + $items.length) % $items.length;
+            var $item = $items.eq(lightboxIndex);
+            $("#pvLightboxImg").attr({ src: $item.data("lightbox"), alt: $item.find("img").attr("alt") });
+            $("#pvLightboxCaption").text($item.data("caption") || "");
+        };
+        $(document).on("click", "[data-lightbox]", function () {
+            showLightboxItem($("[data-lightbox]").index(this));
+            bootstrap.Modal.getOrCreateInstance(lightboxEl).show();
+        });
+        lightboxEl.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowRight") showLightboxItem(lightboxIndex + 1);
+            else if (e.key === "ArrowLeft") showLightboxItem(lightboxIndex - 1);
+        });
+    }
 });

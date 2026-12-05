@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using VeterinerKlinigi.Business.Common;
 using VeterinerKlinigi.Business.Dtos;
 using VeterinerKlinigi.Business.Validation;
@@ -82,11 +82,20 @@ public class DeleteConfirmViewModel
 }
 
 /// <summary>Ana sayfa verileri.</summary>
-public record HomeViewModel(List<ServiceDto> Services, List<VeterinarianDto> Veterinarians, List<ClinicDto> Clinics);
+public record HomeViewModel(
+    List<ServiceDto> Services,
+    List<VeterinarianDto> Veterinarians,
+    List<ClinicDto> Clinics,
+    ReviewSummaryDto ReviewSummary,
+    List<ReviewDto> Reviews,
+    Dictionary<int, RatingBriefDto> VeterinarianRatings,
+    int VeterinarianCount,
+    int ServiceCount);
 
 /// <summary>Veterinerlerimiz sayfası: filtreler + liste.</summary>
 public record VeterinariansPageViewModel(
     List<VeterinarianDto> Veterinarians,
+    Dictionary<int, RatingBriefDto> Ratings,
     List<ClinicDto> Clinics,
     List<ServiceDto> Services,
     List<string> Specialties,
@@ -96,3 +105,20 @@ public record VeterinariansPageViewModel(
 
 /// <summary>Hizmetlerimiz sayfası.</summary>
 public record ServicesPageViewModel(List<ClinicDto> Clinics, List<ServiceDto> Services, int? ClinicId);
+
+/// <summary>Alt bilgi: klinikler ve ortalama müşteri puanı.</summary>
+public record SiteFooterViewModel(List<ClinicDto> Clinics, ReviewSummaryDto Reviews);
+
+/// <summary>Müşteri yorumları sayfası.</summary>
+public record ReviewsPageViewModel(
+    List<ReviewDto> Reviews,
+    ReviewSummaryDto Summary,
+    ReviewFilter Filter,
+    List<VeterinarianDto> Veterinarians,
+    List<ReviewableVeterinarianDto> ReviewableVeterinarians,
+    List<ReviewDto> MyReviews,
+    ReviewSaveDto Form,
+    bool CanWrite);
+
+/// <summary>Hekim detay sayfası: bilgiler, çalışma saatleri, puan ve yorumlar.</summary>
+public record VeterinarianDetailPageViewModel(VeterinarianDetailDto Detail, ReviewSummaryDto Summary, List<ReviewDto> Reviews);

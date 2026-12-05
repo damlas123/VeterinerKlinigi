@@ -7,22 +7,22 @@
     var noShow = Model.Count(a => a.Status == AppointmentStatus.NotCompleted);
 }
 
-<section class="pv-hero-card mb-4">
+<section class="pv-welcome mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <div class="pv-hero-eyebrow"><i class="bi bi-person-workspace me-1"></i>Sekreter Paneli · @DateTime.Today.ToString("dd MMMM yyyy dddd")</div>
+            <div class="pv-hero-eyebrow"><i class="bi bi-person-workspace me-1" aria-hidden="true"></i>Sekreter Paneli · @DateTime.Today.ToString("dd MMMM yyyy dddd")</div>
             <h1 class="h3 mb-1">Bugünün randevu defteri</h1>
             <p class="mb-0 opacity-75">Gelen hastayı <strong>Geldi</strong> olarak işaretleyin; veteriner muayeneyi ancak bundan sonra tamamlayabilir.</p>
         </div>
-        <a asp-controller="Appointments" asp-action="Index" class="btn btn-light rounded-pill"><i class="bi bi-calendar2-week me-1"></i>Tüm randevular</a>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-light rounded-pill"><i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>Tüm randevular</a>
     </div>
 </section>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bugünkü randevu", Model.Count.ToString(), "bi-calendar-day", "pv-icon-green")' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Gelmesi beklenen", waiting.ToString(), "bi-hourglass-split", "pv-icon-peach")' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Gelen hasta", arrived.ToString(), "bi-person-check", "pv-icon-sky")' /></div>
-    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Tamamlanmadı", noShow.ToString(), "bi-person-x", "pv-icon-lavender")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Bugünkü randevu", Model.Count.ToString(), "bi-calendar-day", "pv-icon-navy")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Gelmesi beklenen", waiting.ToString(), "bi-hourglass-split", "pv-icon-caramel")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Gelen hasta", arrived.ToString(), "bi-person-check", "pv-icon-slate")' /></div>
+    <div class="col-6 col-xl-3"><partial name="_StatCard" model='new StatCardModel("Tamamlanmadı", noShow.ToString(), "bi-person-x", "pv-icon-sand")' /></div>
 </div>
 
 <div class="card pv-card">
@@ -30,7 +30,7 @@
         @{ ViewData["ShowOwner"] = true; ViewData["ShowVet"] = true; }
         <partial name="_AppointmentTable" model="Model" view-data="ViewData" />
         <p class="small text-body-secondary mt-3 mb-0">
-            <i class="bi bi-info-circle me-1"></i>Bitiş saati geçtiği halde "Geldi" işaretlenmeyen randevular otomatik olarak
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Bitiş saati geçtiği halde "Geldi" işaretlenmeyen randevular otomatik olarak
             <strong>Tamamlanmadı</strong> olur; hayvan sahibine, hekime ve yöneticiye bildirim gönderilir.
         </p>
     </div>

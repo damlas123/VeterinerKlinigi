@@ -1,0 +1,77 @@
+﻿@model IReadOnlyList<FaqItem>
+@{
+    ViewData["Title"] = "Sıkça sorulan sorular";
+    var categories = Model.Select(f => f.Category).Distinct().ToList();
+    ViewData["Description"] = "PatiVet online randevu, iptal, aşı takvimi, muayene notları, hesap güvenliği ve müşteri yorumları hakkında sıkça sorulan sorular.";
+}
+
+@section Head {
+    @* FAQPage yapılandırılmış verisi: arama sonuçlarında soru-cevap olarak görünebilir. *@
+    @{
+        var schema = new
+        {
+            context = "https://schema.org",
+            type = "FAQPage",
+            mainEntity = Model.Select(f => new { type = "Question", name = f.Question, acceptedAnswer = new { type = "Answer", text = f.Answer } })
+        };
+        var json = System.Text.Json.JsonSerializer.Serialize(schema).Replace("\"context\"", "\"@context\"").Replace("\"type\"", "\"@type\"");
+    }
+    <script type="application/ld+json">@Html.Raw(json)</script>
+}
+
+<section class="pv-page-head">
+    <div class="container">
+        <nav aria-label="Sayfa konumu">
+            <ol class="breadcrumb pv-breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Ana sayfa</a></li>
+                <li class="breadcrumb-item active" aria-current="page">SSS</li>
+            </ol>
+        </nav>
+        <span class="pv-eyebrow">Yardım merkezi</span>
+        <h1 class="mb-2">Sıkça sorulan sorular</h1>
+        <p class="lead mb-0">Aradığınız cevabı bulamazsanız kliniklerimizi arayabilir veya yorum bölümünden bize yazabilirsiniz.</p>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-4 g-lg-5">
+        <nav class="col-lg-3" aria-label="Soru kategorileri">
+            <div class="pv-sticky d-flex flex-lg-column flex-wrap gap-2">
+                @foreach (var category in categories)
+                {
+                    <a class="pv-chip" href="#sss-@(categories.IndexOf(category) + 1)">@category</a>
+                }
+            </div>
+        </nav>
+        <div class="col-lg-9">
+            @{ var index = 0; }
+            @foreach (var group in Model.GroupBy(f => f.Category))
+            {
+                <h2 class="h4 mb-3 mt-2" id="sss-@(categories.IndexOf(group.Key) + 1)">@group.Key</h2>
+                <div class="accordion pv-faq mb-4" id="pvFaqGroup@(index)">
+                    @foreach (var item in group)
+                    {
+                        index++;
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pvFaq@(index)"
+                                        aria-expanded="false" aria-controls="pvFaq@(index)">@item.Question</button>
+                            </h3>
+                            <div id="pvFaq@(index)" class="accordion-collapse collapse">
+                                <div class="accordion-body">@item.Answer</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="card pv-card p-4 d-flex flex-md-row align-items-md-center justify-content-between gap-3 mt-4">
+                <div>
+                    <h2 class="h5 mb-1">Hâlâ sorunuz mu var?</h2>
+                    <p class="text-body-secondary mb-0">Kliniklerimizin telefon ve adres bilgileri İletişim sayfasında.</p>
+                </div>
+                <a asp-action="Contact" class="btn btn-primary rounded-pill px-4">İletişime geçin</a>
+            </div>
+        </div>
+    </div>
+</section>
