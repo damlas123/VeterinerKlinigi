@@ -13,11 +13,12 @@
         <div>
             <h1 class="h3 mb-1">@u.FullName</h1>
             <div class="text-body-secondary">@u.Email · @(u.PhoneNumber ?? "telefon yok")</div>
-            <div class="mt-1">@foreach (var r in u.Roles) { <span class="badge pv-badge me-1">@r</span> }</div>
+            <div class="mt-1">@foreach (var r in u.Roles) { <span class="badge pv-badge me-1">@DisplayText.Role(r)</span> }</div>
         </div>
     </div>
     @if (!u.Roles.Contains(RoleNames.Admin))
     {
+        <div class="d-flex flex-wrap gap-2">
         @if (u.IsLockedOut)
         {
             <form asp-action="Unlock" asp-route-id="@u.Id" method="post">
@@ -30,6 +31,16 @@
                 <button type="submit" class="btn btn-outline-danger rounded-pill"><i class="bi bi-lock me-1" aria-hidden="true"></i>Hesabı kilitle</button>
             </form>
         }
+        @if (!u.Roles.Contains(RoleNames.Veterinarian))
+        {
+            <a asp-action="Delete" asp-route-id="@u.Id" class="btn btn-danger rounded-pill"><i class="bi bi-trash me-1" aria-hidden="true"></i>Hesabı sil</a>
+        }
+        else
+        {
+            @* Veteriner hesabı hekim kaydıyla birlikte silinir/arşivlenir. *@
+            <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-outline-secondary rounded-pill" title="Veteriner hesapları Veterinerler sayfasından silinir"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Veterinerler sayfası</a>
+        }
+        </div>
     }
 </div>
 

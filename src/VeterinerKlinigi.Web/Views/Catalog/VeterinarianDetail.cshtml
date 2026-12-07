@@ -73,7 +73,7 @@
                             }
                         </ul>
                     }
-                    <a asp-area="Member" asp-controller="Appointments" asp-action="Create" class="btn btn-primary rounded-pill w-100 mt-3"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Randevu al</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Randevu" class="btn btn-primary rounded-pill w-100 mt-3"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Randevu al</a>
                 </div>
             </div>
         </div>
@@ -89,10 +89,10 @@
     }
     else
     {
-        <div class="row g-3">
+        <div class="row g-0">
             @foreach (var r in Model.Reviews)
             {
-                <div class="col-md-6 col-lg-4"><partial name="_ReviewCard" model="r" /></div>
+                <div class="col-12"><partial name="_ReviewCard" model="r" /></div>
             }
         </div>
     }

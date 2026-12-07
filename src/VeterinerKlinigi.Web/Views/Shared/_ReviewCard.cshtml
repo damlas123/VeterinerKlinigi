@@ -1,25 +1,25 @@
 @model ReviewDto
-@* Tek bir müşteri yorumu kartı (Yorumlar sayfası, ana sayfa ve hekim detayında kullanılır). *@
-<article class="card pv-card pv-review" aria-label="@Model.AuthorName yorumu, 5 üzerinden @Model.Rating">
-    <div class="d-flex justify-content-between align-items-center">
+@* Tek bir müşteri yorumu (Yorumlar sayfası ve hekim detayında kullanılır).
+   Önce yorum metni, altında imza satırı: kim, ne zaman, hangi hekim. *@
+<article class="pv-review" aria-label="@Model.AuthorName yorumu, 5 üzerinden @Model.Rating">
+    <div class="d-flex justify-content-between align-items-center gap-2">
         <partial name="_Stars" model="Model.Rating * 1.0" />
-        <span class="pv-review-quote" aria-hidden="true">&ldquo;</span>
+        <time class="pv-review-meta" datetime="@Model.CreatedAt.ToString("yyyy-MM-dd")">@Model.CreatedAt.ToString("d MMMM yyyy")</time>
     </div>
-    @if (Model.VeterinarianId is int vetId)
-    {
-        <a class="pv-review-vet" asp-controller="Catalog" asp-action="VeterinarianDetail" asp-route-id="@vetId">
-            <i class="bi bi-person-badge" aria-hidden="true"></i>@Model.VeterinarianName
-        </a>
-    }
     <blockquote>@Model.Comment</blockquote>
-    <footer>
-        <span class="pv-avatar" aria-hidden="true">@DisplayText.Initial(Model.AuthorName)</span>
-        <div>
-            <div class="fw-bold">@Model.AuthorName @if (Model.IsMine) { <span class="badge pv-badge ms-1">Siz</span> }</div>
-            <div class="pv-review-meta">
-                <i class="bi bi-patch-check-fill text-caramel" aria-hidden="true"></i> PatiVet üyesi ·
-                <time datetime="@Model.CreatedAt.ToString("yyyy-MM-dd")">@Model.CreatedAt.ToString("d MMMM yyyy")</time>
-            </div>
-        </div>
+    <footer class="flex-wrap">
+        <span class="fw-semibold">@Model.AuthorName</span>
+        @if (Model.IsMine)
+        {
+            <span class="badge pv-badge">Siz</span>
+        }
+        @if (Model.VeterinarianId is int vetId)
+        {
+            <a class="pv-review-vet ms-auto" asp-controller="Catalog" asp-action="VeterinarianDetail" asp-route-id="@vetId">@Model.VeterinarianName</a>
+        }
+        else
+        {
+            <span class="pv-review-meta ms-auto">Klinik hakkında</span>
+        }
     </footer>
 </article>

@@ -3,13 +3,13 @@
     ViewData["Title"] = "Kullanıcılar";
     var role = ViewData["Role"] as string;
     var search = ViewData["Search"] as string;
-    var roles = new[] { (RoleNames.Member, "Üyeler"), (RoleNames.Veterinarian, "Veterinerler"), (RoleNames.Admin, "Yöneticiler") };
+    var roles = new[] { (RoleNames.Member, "Üyeler"), (RoleNames.Veterinarian, "Veterinerler"), (RoleNames.Secretary, "Sekreterler"), (RoleNames.Admin, "Yöneticiler") };
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 mb-1">Kullanıcılar</h1>
-        <p class="text-body-secondary mb-0">Hayvan sahipleri (üyeler), veterinerler ve yöneticiler</p>
+        <p class="text-body-secondary mb-0">Hayvan sahipleri (üyeler), veterinerler, sekreterler ve yöneticiler</p>
     </div>
     <form method="get" class="d-flex gap-2">
         <select name="role" class="form-select" onchange="this.form.submit()">
@@ -49,7 +49,7 @@
                                     </div>
                                 </td>
                                 <td>@(u.PhoneNumber ?? "-")</td>
-                                <td>@foreach (var r in u.Roles) { <span class="badge pv-badge me-1">@r</span> }</td>
+                                <td>@foreach (var r in u.Roles) { <span class="badge pv-badge me-1">@DisplayText.Role(r)</span> }</td>
                                 <td class="text-center">@u.PetCount</td>
                                 <td class="text-center">@u.AppointmentCount</td>
                                 <td class="small">@u.CreatedAt.ToString("dd.MM.yyyy")</td>

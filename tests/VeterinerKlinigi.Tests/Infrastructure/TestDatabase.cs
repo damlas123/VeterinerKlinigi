@@ -87,8 +87,8 @@ public sealed class TestDatabase : IDisposable
             User(AdminUserId, "Sistem"), User(SecretaryUserId, "Selin"));
 
         // Roller (gelmeyen randevu bildirimleri Admin rolündeki kullanıcılara gider).
-        var adminRole = new IdentityRole(RoleNames.Admin) { Id = "role-admin" };
-        var secretaryRole = new IdentityRole(RoleNames.Secretary) { Id = "role-secretary" };
+        var adminRole = new IdentityRole(RoleNames.Admin) { Id = "role-admin", NormalizedName = RoleNames.Admin.ToUpperInvariant() };
+        var secretaryRole = new IdentityRole(RoleNames.Secretary) { Id = "role-secretary", NormalizedName = RoleNames.Secretary.ToUpperInvariant() };
         context.Roles.AddRange(adminRole, secretaryRole);
         context.UserRoles.AddRange(
             new IdentityUserRole<string> { UserId = AdminUserId, RoleId = adminRole.Id },

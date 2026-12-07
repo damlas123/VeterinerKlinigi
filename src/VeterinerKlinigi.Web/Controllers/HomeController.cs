@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinigi.Business.Abstract;
 using VeterinerKlinigi.Business.Dtos;
+using VeterinerKlinigi.Entities.Constants;
 using VeterinerKlinigi.Web.Models;
 
 namespace VeterinerKlinigi.Web.Controllers;
@@ -25,6 +26,23 @@ public class HomeController : AppController
         _reviewService = reviewService;
     }
 
+    /// <summary>
+    /// Sitedeki "Randevu al" bağlantıları buraya gelir. Ziyaretçi ve üyeler randevu formuna gider;
+    /// personel hesapları (admin, veteriner, sekreter) üye alanına giremediği için "Erişim engellendi"
+    /// sayfası yerine kendi paneline, açıklamalı bir mesajla yönlendirilir.
+    /// </summary>
+    // GET: /Home/Randevu
+    public IActionResult Randevu()
+    {
+        if (User.Identity?.IsAuthenticated == true && !User.IsInRole(RoleNames.Member))
+        {
+            ShowError("Online randevu üye hesabıyla alınır. Personel hesabıyla randevu oluşturulamaz.");
+            return RedirectToAction("Index", "Panel");
+        }
+
+        return RedirectToAction("Create", "Appointments", new { area = "Member" });
+    }
+
     // GET: /
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
@@ -33,7 +51,7 @@ public class HomeController : AppController
         var clinics = await _clinicService.GetAllAsync(cancellationToken: cancellationToken);
 
         // Ana sayfada en yüksek puanlı ve en yeni 3 yorum gösterilir.
-        var reviews = await _reviewService.GetPublishedAsync(new ReviewFilter { Sort = "yuksek" }, take: 3, cancellationToken);
+        var reviews = await _reviewService.GetPublishedAsync(new ReviewFilter { Sort = "yuksek" }, take: 4, cancellationToken);
 
         return View(new HomeViewModel(
             services.GroupBy(s => s.Name).Select(g => g.First()).Take(6).ToList(),

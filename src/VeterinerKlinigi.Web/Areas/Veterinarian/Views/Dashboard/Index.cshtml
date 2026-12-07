@@ -36,7 +36,7 @@
         <div class="card pv-card h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 text-uppercase text-body-secondary mb-0 pv-section-label">Sıradaki hasta</h2>
+                    <h2 class="h6 text-body-secondary mb-0 pv-section-label">Sıradaki hasta</h2>
                     @if (next?.CheckedInAt is not null)
                     {
                         <span class="badge rounded-pill pv-status pv-status-approved"><i class="bi bi-person-check me-1" aria-hidden="true"></i>Bekleme salonunda</span>
@@ -101,7 +101,7 @@
     <div class="col-lg-5">
         <div class="card pv-card h-100">
             <div class="card-body p-4">
-                <h2 class="h6 text-uppercase text-body-secondary mb-3 pv-section-label">Bekleme salonu <span class="badge rounded-pill text-bg-light ms-1">@Model.WaitingRoom.Count</span></h2>
+                <h2 class="h6 text-body-secondary mb-3 pv-section-label">Bekleme salonu <span class="badge rounded-pill text-bg-light ms-1">@Model.WaitingRoom.Count</span></h2>
                 @if (Model.WaitingRoom.Count == 0)
                 {
                     <div class="pv-empty py-4">
@@ -137,7 +137,7 @@
         <div class="card pv-card h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 text-uppercase text-body-secondary mb-0 pv-section-label">Bugünün programı</h2>
+                    <h2 class="h6 text-body-secondary mb-0 pv-section-label">Bugünün programı</h2>
                     <a asp-controller="Appointments" asp-action="Index" asp-route-From="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-To="@DateTime.Today.ToString("yyyy-MM-dd")" class="small">Liste görünümü</a>
                 </div>
                 @if (Model.TodayAppointments.Count == 0)
@@ -195,7 +195,7 @@
     <div class="col-xl-5">
         <div class="card pv-card h-100">
             <div class="card-body p-4">
-                <h2 class="h6 text-uppercase text-body-secondary mb-3 pv-section-label">Bu ay</h2>
+                <h2 class="h6 text-body-secondary mb-3 pv-section-label">Bu ay</h2>
                 <div class="row g-3 mb-3">
                     <div class="col-6">
                         <div class="pv-metric">
@@ -235,7 +235,7 @@
         <div class="card pv-card h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 text-uppercase text-body-secondary mb-0 pv-section-label">Onayınızı bekleyenler <span class="badge rounded-pill text-bg-light ms-1">@Model.PendingCount</span></h2>
+                    <h2 class="h6 text-body-secondary mb-0 pv-section-label">Onayınızı bekleyenler <span class="badge rounded-pill text-bg-light ms-1">@Model.PendingCount</span></h2>
                     <a asp-controller="Appointments" asp-action="Index" asp-route-Status="Pending" class="small">Tümü</a>
                 </div>
                 @if (Model.PendingAppointments.Count == 0)
@@ -270,7 +270,7 @@
         <div class="card pv-card h-100">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 text-uppercase text-body-secondary mb-0 pv-section-label">Hastalarımın aşıları</h2>
+                    <h2 class="h6 text-body-secondary mb-0 pv-section-label">Hastalarımın aşıları</h2>
                     <a asp-controller="Vaccinations" asp-action="Index" class="small">Aşı takvimi</a>
                 </div>
                 @if (Model.UpcomingVaccinations.Count == 0)

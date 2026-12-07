@@ -1,3 +1,5 @@
+using VeterinerKlinigi.Business.Common;
+
 namespace VeterinerKlinigi.Business.Dtos;
 
 /// <summary>Admin panelindeki kullanıcı listesi satırı.</summary>
@@ -17,3 +19,6 @@ public record UserDetailDto(
     UserListItemDto User,
     IReadOnlyList<PetDto> Pets,
     IReadOnlyList<AppointmentDto> RecentAppointments);
+
+/// <summary>Kullanıcı silme sonucu: silindi mi arşivlendi mi, ve diskten silinecek hayvan fotoğrafları.</summary>
+public record UserDeleteResult(DeleteOutcome Outcome, IReadOnlyList<string> PhotoUrls);

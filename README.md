@@ -44,7 +44,7 @@ Aynı iş kuralları üç farklı kanaldan kullanılır ve **tek bir yerde (Busi
 | Kimlik | ASP.NET Core Identity (çerez) + JWT Bearer (API ve MCP) |
 | API | REST, DTO, ProblemDetails, OpenAPI dokümanı (`/openapi/v1.json`, geliştirme ortamında) |
 | MCP | `ModelContextProtocol.AspNetCore` 2.4.0 (resmî C# SDK), HTTP transport, `/mcp` |
-| Arayüz | Bootstrap 5, Bootstrap Icons, jQuery, jQuery Validation (unobtrusive), Chart.js; Fraunces ve Manrope yazı tipleri (yerel, OFL) |
+| Arayüz | Bootstrap 5, Bootstrap Icons, jQuery, jQuery Validation (unobtrusive), Chart.js; Young Serif ve IBM Plex Sans yazı tipleri (yerel, OFL) |
 | Test | xUnit, EF Core SQLite (in-memory) |
 | Mimari | Katmanlı mimari, Dependency Injection, Repository + Unit of Work, Central Package Management |
 
@@ -167,7 +167,7 @@ Uygulama ilk çalıştığında (`Seed:CreateDemoData` açıkken) aşağıdaki h
 | **Üye** | Özet paneli (yaklaşan randevu, aşı hatırlatma), evcil hayvan CRUD (fotoğraf yükleme), randevu sihirbazı (uygun saatler canlı gelir), randevu düzenleme/iptal, aşı takvimi, sağlık geçmişi, bildirimler |
 | **Veteriner** | Kişisel **"Bugünüm"** paneli (sıradaki hasta, bekleme salonu, günün programı zaman çizelgesi, aylık istatistikleri), randevu onay/ret, "Geldi" işaretli randevuya muayene notu girip tamamlama, gelmeyen randevuyu "Tamamlanmadı" işaretleme ve yanlışsa düzeltme, hastalar, kendi girdiği aşı kayıtlarını ekle/düzenle/sil, haftalık müsaitlik saatleri |
 | **Sekreter** | Bugünün randevu defteri (istatistik kartları), gelen hastayı **"Geldi"** işaretleme, "Tamamlanmadı" kaydını düzeltme (hasta geç geldiyse), tüm randevuları ve hasta kayıtlarını görüntüleme (salt okunur) |
-| **Admin** | Genel bakış (istatistik kartları + grafikler), klinik/hizmet/veteriner CRUD, veteriner müsaitlikleri, kullanıcılar (kilitle/aç), tüm hayvanlar ve randevular (filtreli, tüm işlemler), aşı kayıtları, ciro raporu |
+| **Admin** | Genel bakış (istatistik kartları + grafikler), klinik/hizmet/veteriner CRUD, veteriner müsaitlikleri, kullanıcılar (kilitle/aç, hesap silme: geçmişi olan hesap kapatılıp arşivlenir), tüm hayvanlar ve randevular (filtreli, tüm işlemler), aşı kayıtları, ciro raporu |
 
 **Panel erişimi:** Her panel (Area) yalnızca kendi rolüne açıktır (`[Authorize(Roles = ...)]`); örneğin bir üye `/Admin` veya `/Veterinarian`
 adresini yazarsa "Erişim reddedildi" sayfasını görür. Bu kural `RoleAuthorizationTests` ile otomatik test edilir.
@@ -278,7 +278,7 @@ REST API ve MCP istekleri de hemen **401** almaya başlar (her istekte hesap dur
 
 ## Güvenlik ve doğrulama
 
-- Parolalar Identity ile hash'lenir; 5 hatalı girişte hesap 5 dakika kilitlenir; admin hesapları kilitleyebilir.
+- Parolalar Identity ile hash'lenir; 5 hatalı girişte hesap 5 dakika kilitlenir; admin hesapları kilitleyebilir veya silebilir.
 - Tüm formlarda **anti-forgery token** (CSRF) otomatik doğrulanır; çerez `HttpOnly` + `SameSite=Lax`.
 - Doğrulama hem istemcide (jQuery Validation, Türkçe ondalık desteği) hem sunucuda (DataAnnotations + iş kuralları) yapılır.
 - Fotoğraf yükleme: yalnızca JPG/PNG/WEBP, en fazla 2 MB, dosya imzası (magic bytes) kontrolü, rastgele (GUID) dosya adı.
@@ -383,7 +383,7 @@ Tüm paneller telefon ekranına uyumludur; menü yatay kayar, tablolar kart list
 
 ### Arayüz özellikleri
 
-- Krem, kırık beyaz, antrasit, sıcak bej ve koyu lacivertten oluşan kendi renk paleti; başlıklarda Fraunces, metinlerde Manrope yazı tipi
+- Krem, kırık beyaz, antrasit, sıcak bej ve koyu lacivertten oluşan kendi renk paleti; başlıklarda Young Serif, metinlerde IBM Plex Sans yazı tipi; gölgesiz, ince çizgili yüzeyler ve hafif kâğıt dokusu
 - Gerçek hayvan fotoğrafları (Wikimedia Commons, Creative Commons lisanslı); her fotoğrafın sahibi ve lisansı sitede
   **Görsel kaynakları** sayfasında ve [`wwwroot/img/KAYNAKLAR.md`](src/VeterinerKlinigi.Web/wwwroot/img/KAYNAKLAR.md) dosyasında yazılıdır
 - Her rolün kendi renginde, kenar menülü panel düzeni (mobilde yatay kayan menü), karşılama kartları, istatistik kartları ve Chart.js grafikleri

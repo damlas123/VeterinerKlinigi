@@ -17,7 +17,7 @@
                         <div>
                             <div class="fw-semibold">@Model.Email</div>
                             <div class="small text-body-secondary">
-                                Rol: @string.Join(", ", Model.Roles.Select(r => r == RoleNames.Admin ? "Yönetici" : r == RoleNames.Veterinarian ? "Veteriner" : "Üye"))
+                                Rol: @string.Join(", ", Model.Roles.Select(DisplayText.Role))
                                 · Üyelik: @Model.CreatedAt.ToString("dd.MM.yyyy")
                             </div>
                         </div>

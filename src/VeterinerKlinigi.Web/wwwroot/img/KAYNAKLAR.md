@@ -24,5 +24,5 @@ sitede de `/gorsel-kaynaklari` sayfasında gösterilir. Fotoğraflar yalnızca w
 
 ## Yazı tipleri
 
-`wwwroot/fonts` altındaki **Fraunces** ve **Manrope** yazı tipleri SIL Open Font License 1.1 ile dağıtılır
-(https://openfontlicense.org). Dosyalar @fontsource-variable paketlerinden alınmıştır.
+`wwwroot/fonts` altındaki **Young Serif** (© 2023 The Young Serif Project Authors) ve **IBM Plex Sans** (© 2019 IBM Corp.)
+yazı tipleri SIL Open Font License 1.1 ile dağıtılır (https://openfontlicense.org). Dosyalar @fontsource paketlerinden alınmıştır.

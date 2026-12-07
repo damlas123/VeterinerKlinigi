@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
+using VeterinerKlinigi.Entities.Constants;
 using VeterinerKlinigi.Entities.Enums;
 
 namespace VeterinerKlinigi.Business.Common;
@@ -23,6 +24,16 @@ public static class DisplayText
     ];
 
     public static string Status(AppointmentStatus status) => EnumName(status);
+
+    /// <summary>Rol adının ekranda gösterilecek Türkçe karşılığı ("Uye" → "Üye").</summary>
+    public static string Role(string role) => role switch
+    {
+        RoleNames.Admin => "Yönetici",
+        RoleNames.Veterinarian => "Veteriner hekim",
+        RoleNames.Secretary => "Sekreter",
+        RoleNames.Member => "Üye",
+        _ => role
+    };
 
     public static string Species(PetSpecies species) => EnumName(species);
 

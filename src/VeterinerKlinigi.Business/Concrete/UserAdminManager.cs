@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Business.Abstract;
@@ -44,7 +45,9 @@ public class UserAdminManager : ManagerBase, IUserAdminService
         if (!string.IsNullOrWhiteSpace(search))
         {
             var text = search.Trim();
-            users = users.Where(u => (u.FirstName + " " + u.LastName).Contains(text) || (u.Email != null && u.Email.Contains(text)));
+            users = users.Where(u => (u.FirstName + " " + u.LastName).Contains(text)
+                || (u.Email != null && u.Email.Contains(text))
+                || (u.PhoneNumber != null && u.PhoneNumber.Contains(text)));
         }
 
         var rows = await users
@@ -154,5 +157,89 @@ public class UserAdminManager : ManagerBase, IUserAdminService
         await _userManager.SetLockoutEndDateAsync(user, null);
         await _userManager.ResetAccessFailedCountAsync(user);
         return ServiceResult.Success($"{user.FullName} hesabının kilidi açıldı.");
+    }
+
+    public async Task<ServiceResult<UserDeleteResult>> DeleteAsync(string id, CancellationToken cancellationToken = default)
+    {
+        if (!CurrentUser.IsAdmin)
+        {
+            return ServiceResult<UserDeleteResult>.Forbidden();
+        }
+
+        if (id == CurrentUser.UserId)
+        {
+            return ServiceResult<UserDeleteResult>.Invalid("Kendi hesabınızı silemezsiniz.");
+        }
+
+        var user = await _userManager.FindByIdAsync(id);
+        if (user is null)
+        {
+            return ServiceResult<UserDeleteResult>.NotFound("Kullanıcı bulunamadı.");
+        }
+
+        if (await _userManager.IsInRoleAsync(user, RoleNames.Admin))
+        {
+            return ServiceResult<UserDeleteResult>.Invalid("Admin hesapları silinemez.");
+        }
+
+        if (await Repo<Veterinarian>().QueryNoTracking().AnyAsync(v => v.UserId == id, cancellationToken))
+        {
+            return ServiceResult<UserDeleteResult>.Invalid(
+                "Bu hesap bir veterinere bağlı. Veteriner hesapları Veterinerler sayfasından silinir.");
+        }
+
+        var pets = await Repo<Pet>().Query().Where(p => p.OwnerId == id).ToListAsync(cancellationToken);
+        var petIds = pets.Select(p => p.Id).ToList();
+
+        var hasHistory = await Repo<Appointment>().QueryNoTracking()
+                .AnyAsync(a => a.OwnerId == id || petIds.Contains(a.PetId), cancellationToken)
+            || await Repo<Vaccination>().QueryNoTracking().AnyAsync(v => petIds.Contains(v.PetId), cancellationToken);
+
+        if (hasHistory)
+        {
+            // Randevu / aşı geçmişi klinik kaydıdır, silinmez. Hesap kapatılır ve görünür izleri kaldırılır.
+            foreach (var pet in pets)
+            {
+                pet.IsActive = false;
+            }
+
+            var reviews = await Repo<Review>().Query().Where(r => r.UserId == id && r.IsPublished).ToListAsync(cancellationToken);
+            foreach (var review in reviews)
+            {
+                review.IsPublished = false;
+            }
+
+            await UnitOfWork.SaveChangesAsync(cancellationToken);
+
+            await _userManager.SetLockoutEnabledAsync(user, true);
+            await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            return ServiceResult<UserDeleteResult>.Success(new UserDeleteResult(DeleteOutcome.Archived, []),
+                $"{user.FullName} hesabının randevu/aşı geçmişi olduğu için tamamen silinmedi: hesap kapatıldı, " +
+                "hayvanları pasif yapıldı ve yorumları yayından kaldırıldı.");
+        }
+
+        await using var transaction = await UnitOfWork.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+
+        var photoUrls = pets.Where(p => !string.IsNullOrWhiteSpace(p.PhotoUrl)).Select(p => p.PhotoUrl!).ToList();
+        foreach (var pet in pets)
+        {
+            Repo<Pet>().Remove(pet);
+        }
+
+        await UnitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Yorumlar ve bildirimler Cascade ile, Identity tabloları (rol, giriş) ile birlikte silinir.
+        var identityResult = await _userManager.DeleteAsync(user);
+        if (!identityResult.Succeeded)
+        {
+            return ServiceResult<UserDeleteResult>.Invalid(
+                "Hesap silinemedi: " + string.Join(" ", identityResult.Errors.Select(e => e.Description)));
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return ServiceResult<UserDeleteResult>.Success(new UserDeleteResult(DeleteOutcome.Deleted, photoUrls),
+            $"{user.FullName} hesabı silindi.");
     }
 }
