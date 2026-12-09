@@ -7,7 +7,7 @@
 @{
     ViewData["Title"] = "Veteriner Paneli";
     var now = DateTime.Now;
-    var greeting = now.Hour switch { < 12 => "Günaydın", < 18 => "İyi günler", _ => "İyi akşamlar" };
+    var greeting = now.Hour < 12 ? "Günaydın" : now.Hour < 18 ? "İyi günler" : "İyi akşamlar";
     var firstName = Model.VeterinarianName.Replace("Vet. Hek. ", "");
     var next = Model.NextPatient;
     var open = Model.TodayAppointments.Count(a => a.Status is AppointmentStatus.Pending or AppointmentStatus.Approved);
