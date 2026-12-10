@@ -25,7 +25,7 @@ girdiği, yöneticinin ise **klinik, hizmet, veteriner, kullanıcı ve ciro rapo
   ortalama puan, yıldız dağılımı ve puana/hekime göre filtreleme vardır. Yönetici uygunsuz yorumu yayından kaldırabilir.
 - **Ziyaretçi sayfaları:** gerçek (lisanslı) hayvan fotoğraflarıyla ana sayfa, galeri, sıkça sorulan sorular, iletişim; SEO başlık/açıklamaları,
   Open Graph etiketleri ve erişilebilirlik (klavye, ekran okuyucu etiketleri, "hareketi azalt" desteği).
-- **145 otomatik test** (xUnit): randevu kuralları, yetki ve sahiplik kontrolleri, form doğrulamaları, yorum kuralları.
+- **150 otomatik test** (xUnit): randevu kuralları, yetki ve sahiplik kontrolleri, form doğrulamaları, yorum kuralları.
 
 Aynı iş kuralları üç farklı kanaldan kullanılır ve **tek bir yerde (Business katmanı)** yazılmıştır:
 
@@ -63,25 +63,142 @@ VeterinerKlinigi.slnx
 
 Katman bağımlılıkları tek yönlüdür: `Web → API → Business → Data → Entities`. Ayrıntı: [docs/01](docs/01-gereksinim-analizi-ve-mimari.md), [docs/02](docs/02-solution-ve-proje-yapisi.md), [docs/03](docs/03-entity-ve-dbcontext.md).
 
-### Veritabanı (ER özeti)
+### Veritabanı modeli (ER diyagramı)
+
+Veritabanı EF Core **Code First** ile oluşturulur (Fluent API ayarları `src/VeterinerKlinigi.Data/Configurations`, migration'lar
+`src/VeterinerKlinigi.Data/Migrations`). Kullanıcı ve rol tabloları ASP.NET Core Identity'den gelir (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`).
 
 ```mermaid
 erDiagram
-    AspNetUsers ||--o{ Pets : "sahibi"
-    AspNetUsers ||--o| Veterinarians : "hesabı"
-    Clinics ||--o{ Veterinarians : ""
-    Clinics ||--o{ Services : ""
-    Veterinarians ||--o{ VeterinarianServices : ""
-    Services ||--o{ VeterinarianServices : ""
-    Veterinarians ||--o{ VeterinarianAvailabilities : "haftalık saatler"
+    AspNetUsers ||--o{ Pets : "sahibidir"
+    AspNetUsers ||--o| Veterinarians : "hekim hesabı"
+    AspNetUsers ||--o{ Appointments : "randevu sahibi"
+    AspNetUsers ||--o{ Notifications : "bildirimleri"
+    AspNetUsers ||--o{ Reviews : "yazar"
+    Clinics ||--o{ Veterinarians : "çalışır"
+    Clinics ||--o{ Services : "sunar"
+    Veterinarians ||--o{ VeterinarianServices : "verebildiği"
+    Services ||--o{ VeterinarianServices : "veren hekimler"
+    Veterinarians ||--o{ VeterinarianAvailabilities : "haftalık müsaitlik"
     Pets ||--o{ Appointments : ""
     Veterinarians ||--o{ Appointments : ""
     Services ||--o{ Appointments : ""
     Appointments ||--o| ExaminationNotes : "muayene notu"
-    Pets ||--o{ Vaccinations : ""
+    Veterinarians ||--o{ ExaminationNotes : "yazar"
+    Pets ||--o{ Vaccinations : "aşı kayıtları"
     Veterinarians |o--o{ Vaccinations : "uygulayan"
-    AspNetUsers ||--o{ Notifications : "bildirimleri"
+    Veterinarians |o--o{ Reviews : "hakkında"
+
+    AspNetUsers {
+        string Id PK
+        string Email
+        string FirstName
+        string LastName
+        datetime CreatedAt
+    }
+    Clinics {
+        int Id PK
+        string Name
+        string Address
+        string Phone
+        time OpeningTime
+        time ClosingTime
+        bool IsActive
+    }
+    Services {
+        int Id PK
+        int ClinicId FK
+        string Name
+        int Duration "dakika"
+        decimal Price
+        bool IsActive
+    }
+    Veterinarians {
+        int Id PK
+        string UserId FK
+        int ClinicId FK
+        string FullName
+        string Specialty "uzmanlık alanı"
+        bool IsActive
+    }
+    VeterinarianServices {
+        int VeterinarianId PK, FK
+        int ServiceId PK, FK
+    }
+    VeterinarianAvailabilities {
+        int Id PK
+        int VeterinarianId FK
+        int DayOfWeek
+        time StartTime
+        time EndTime
+    }
+    Pets {
+        int Id PK
+        string OwnerId FK
+        string Name
+        int Species
+        string Breed
+        date BirthDate
+        decimal Weight
+        string PhotoUrl
+    }
+    Vaccinations {
+        int Id PK
+        int PetId FK
+        int VeterinarianId FK "boş olabilir"
+        string VaccineName
+        date VaccinationDate
+        date NextDoseDate
+    }
+    Appointments {
+        int Id PK
+        int PetId FK
+        string OwnerId FK
+        int VeterinarianId FK
+        int ServiceId FK
+        datetime AppointmentDate
+        int Duration "hizmetten kopyalanır"
+        decimal Price "hizmetten kopyalanır"
+        int Status
+        datetime CheckedInAt
+        string RejectionReason
+    }
+    ExaminationNotes {
+        int Id PK
+        int AppointmentId FK "tekil"
+        int VeterinarianId FK
+        string Diagnosis
+        string Treatment
+        string Notes
+    }
+    Notifications {
+        int Id PK
+        string UserId FK
+        string Title
+        string Message
+        bool IsRead
+    }
+    Reviews {
+        int Id PK
+        string UserId FK
+        int VeterinarianId FK "boş ise klinik yorumu"
+        int Rating "1-5"
+        string Comment
+        bool IsPublished
+    }
 ```
+
+| Tablo | Ne tutar? |
+|---|---|
+| `Clinics` | Klinikler ve çalışma saatleri (birden fazla klinik desteklenir) |
+| `Services` | Kliniğin hizmetleri (muayene, aşı, kısırlaştırma, diş temizliği, tıraş ve bakım ...), **süre ve ücret** |
+| `Veterinarians` + `VeterinarianServices` | Hekimler, uzmanlık alanları ve verebildikleri hizmetler (çoka-çok) |
+| `VeterinarianAvailabilities` | Hekimin haftalık müsaitlik aralıkları; randevular yalnızca bu aralıklara alınabilir |
+| `Pets` | Üyenin evcil hayvanları: tür, ırk, doğum tarihi, kilo, fotoğraf |
+| `Vaccinations` | Aşı adı, yapıldığı tarih, bir sonraki doz tarihi |
+| `Appointments` | Randevu: hayvan, hizmet, hekim, tarih/saat, süre, ücret, durum |
+| `ExaminationNotes` | Tamamlanan randevunun muayene notu (randevu başına en fazla bir) |
+| `Notifications`, `Reviews` | Site içi bildirimler, müşteri yorumları ve yıldız puanları |
 
 Önemli alanlar: `Appointments.Status` (Bekliyor, Onaylandı, Reddedildi, Tamamlandı, İptal Edildi, Tamamlanmadı), `Appointments.CheckedInAt`
 (sekreterin "Geldi" işaretlediği an), randevuya hizmetten kopyalanan `Duration` ve `Price` (hizmet sonradan değişse de geçmiş bozulmaz).
@@ -99,7 +216,7 @@ erDiagram
 3. **F5** ile çalıştırın. İlk açılışta uygulama kendiliğinden:
    - bekleyen migration'ları uygular (`VeterinerKlinigiDb` veritabanını oluşturur),
    - rolleri (Admin, Veteriner, Sekreter, Uye) ve admin hesabını ekler,
-   - örnek verileri (2 klinik, hizmetler, 4 veteriner, 2 üye, 1 sekreter, evcil hayvanlar, randevular, aşılar) ekler.
+   - örnek verileri (2 klinik, hizmetler, 4 veteriner, 7 üye, 1 sekreter, evcil hayvanlar, randevular, aşılar, müşteri yorumları) ekler.
 4. Adres: `https://localhost:7080` (veya `http://localhost:5080`).
 
 Farklı bir SQL Server kullanılacaksa bağlantı dizesi de user-secrets ile verilebilir:
@@ -129,7 +246,7 @@ git clone https://github.com/damlas123/VeterinerKlinigi.git
 cd VeterinerKlinigi
 dotnet restore
 dotnet build
-dotnet test                                                            # 145 test, SQL Server gerekmez
+dotnet test                                                            # 150 test, SQL Server gerekmez
 dotnet run --project src/VeterinerKlinigi.Web --launch-profile http   # http://localhost:5080
 ```
 
@@ -167,7 +284,7 @@ Uygulama ilk çalıştığında (`Seed:CreateDemoData` açıkken) aşağıdaki h
 | **Üye** | Özet paneli (yaklaşan randevu, aşı hatırlatma), evcil hayvan CRUD (fotoğraf yükleme), randevu sihirbazı (uygun saatler canlı gelir), randevu düzenleme/iptal, aşı takvimi, sağlık geçmişi, bildirimler |
 | **Veteriner** | Kişisel **"Bugünüm"** paneli (sıradaki hasta, bekleme salonu, günün programı zaman çizelgesi, aylık istatistikleri), randevu onay/ret, "Geldi" işaretli randevuya muayene notu girip tamamlama, gelmeyen randevuyu "Tamamlanmadı" işaretleme ve yanlışsa düzeltme, hastalar, kendi girdiği aşı kayıtlarını ekle/düzenle/sil, haftalık müsaitlik saatleri |
 | **Sekreter** | Bugünün randevu defteri (istatistik kartları), gelen hastayı **"Geldi"** işaretleme, "Tamamlanmadı" kaydını düzeltme (hasta geç geldiyse), tüm randevuları ve hasta kayıtlarını görüntüleme (salt okunur) |
-| **Admin** | Genel bakış (istatistik kartları + grafikler), klinik/hizmet/veteriner CRUD, veteriner müsaitlikleri, kullanıcılar (kilitle/aç, hesap silme: geçmişi olan hesap kapatılıp arşivlenir), tüm hayvanlar ve randevular (filtreli, tüm işlemler), aşı kayıtları, ciro raporu |
+| **Admin** | Genel bakış (istatistik kartları + grafikler), klinik/hizmet/veteriner CRUD, veteriner müsaitlikleri, kullanıcılar (kilitle/aç, hesap silme: geçmişi olan hesap kapatılıp arşivlenir), tüm hayvanlar ve randevular (filtreli, tüm işlemler), tüm aşı kayıtları (liste + ekle/düzenle/sil), yorum denetimi, ciro raporu |
 
 **Panel erişimi:** Her panel (Area) yalnızca kendi rolüne açıktır (`[Authorize(Roles = ...)]`); örneğin bir üye `/Admin` veya `/Veterinarian`
 adresini yazarsa "Erişim reddedildi" sayfasını görür. Bu kural `RoleAuthorizationTests` ile otomatik test edilir.
@@ -217,7 +334,12 @@ Tüm uçlar JSON döner; hatalar **ProblemDetails** biçimindedir (`400` doğrul
 Okuma uçları tarayıcıdaki oturum çereziyle de çalışır (sayfalardaki grafikler ve randevu sihirbazı bu sayede API'yi kullanır).
 **Veri değiştiren uçlar yalnızca JWT kabul eder** — böylece başka bir sitenin, kullanıcının çerezini kullanarak istek atması (CSRF) mümkün olmaz.
 
-**Örnek — token al ve randevu oluştur:**
+API, entity yerine **DTO** döndürür (`src/VeterinerKlinigi.Business/Dtos`); örneğin randevu cevabında hayvan, hekim ve hizmetin
+adları düz alanlar olarak gelir, Identity kullanıcısının parola özeti gibi alanlar hiçbir zaman dışarı çıkmaz.
+
+Aşağıdaki istek ve cevaplar uygulamanın çalışan hâlinden (örnek verilerle) alınmıştır.
+
+**Örnek 1 — token al:**
 
 ```http
 POST /api/auth/token
@@ -226,19 +348,67 @@ Content-Type: application/json
 { "email": "uye@pativet.test", "password": "Demo123!" }
 ```
 ```json
-{ "accessToken": "eyJhbGciOi...", "tokenType": "Bearer", "expiresAt": "2026-11-25T12:00:00+00:00", "email": "uye@pativet.test", "roles": ["Uye"] }
+{ "accessToken": "eyJhbGciOi...", "tokenType": "Bearer", "expiresAt": "2026-12-10T22:25:52+00:00", "email": "uye@pativet.test", "roles": ["Uye"] }
 ```
+Parola yanlışsa `401`:
+```json
+{ "status": 401, "title": "Giriş başarısız", "detail": "E-posta veya parola hatalı." }
+```
+
+**Örnek 2 — randevu oluştur (`201 Created`):**
+
 ```http
 POST /api/appointments
 Authorization: Bearer eyJhbGciOi...
 Content-Type: application/json
 
-{ "petId": 1, "serviceId": 1, "veterinarianId": 1, "appointmentDate": "2026-11-26T10:00:00", "ownerNote": "İştahsızlık" }
+{ "petId": 1, "serviceId": 1, "veterinarianId": 1, "appointmentDate": "2026-12-11T14:00:00", "ownerNote": "İştahsızlık" }
 ```
-Çakışma olursa:
+```http
+HTTP/1.1 201 Created
+Location: http://localhost:5080/api/appointments/28
+```
 ```json
-{ "status": 409, "title": "Çakışma", "detail": "Seçilen saat dolu: Vet. Hek. Ayşe Yılmaz hekiminin 10:00-10:30 arasında başka bir randevusu var. 'Genel Muayene' 30 dakika sürdüğü için 10:15-10:45 aralığı bu randevuyla çakışıyor." }
+{
+  "id": 28, "petId": 1, "petName": "Pamuk", "species": "Cat", "ownerName": "Elif Şahin",
+  "veterinarianId": 1, "veterinarianName": "Vet. Hek. Ayşe Yılmaz",
+  "serviceId": 1, "serviceName": "Genel Muayene", "clinicName": "PatiVet Serdivan Veteriner Kliniği",
+  "appointmentDate": "2026-12-11T14:00:00", "endDate": "2026-12-11T14:30:00", "duration": 30, "price": 750.00,
+  "status": "Pending", "statusName": "Bekliyor", "ownerNote": "İştahsızlık", "hasExaminationNote": false
+}
 ```
+Aynı hekime, hizmet süresiyle çakışan bir saatte (10:00–10:30 dolu iken 10:15) randevu istenirse `409`:
+```json
+{ "status": 409, "title": "Çakışma", "detail": "Seçilen saat dolu: Vet. Hek. Ayşe Yılmaz hekiminin 10:00-10:30 arasında başka bir randevusu var. 'Genel Muayene' 30 dakika sürdüğü için 10:15-10:45 aralığı bu randevuyla çakışıyor.", "field": "AppointmentDate" }
+```
+Zorunlu alan eksikse `400`:
+```json
+{ "status": 400, "title": "One or more validation errors occurred.", "errors": { "ServiceId": ["Lütfen bir hizmet seçin."], "VeterinarianId": ["Lütfen bir veteriner seçin."] } }
+```
+Başka bir üyenin hayvanı istenirse (`GET /api/pets/5`, `uye@` hesabıyla) `404`:
+```json
+{ "status": 404, "title": "Kayıt bulunamadı", "detail": "Evcil hayvan bulunamadı." }
+```
+
+**Örnek 3 — LINQ ile hizmet bazında ciro raporu (Admin):**
+
+```http
+GET /api/reports/revenue?from=2026-11-01&to=2026-12-10
+Authorization: Bearer <admin token>
+```
+```json
+{
+  "from": "2026-11-01", "to": "2026-12-10", "clinicId": null,
+  "items": [
+    { "serviceId": 4, "serviceName": "Kısırlaştırma", "clinicName": "PatiVet Serdivan Veteriner Kliniği", "appointmentCount": 1, "completedCount": 1, "totalRevenue": 6500.00 },
+    { "serviceId": 5, "serviceName": "Diş Taşı Temizliği", "clinicName": "PatiVet Serdivan Veteriner Kliniği", "appointmentCount": 2, "completedCount": 1, "totalRevenue": 3000.00 },
+    { "serviceId": 1, "serviceName": "Genel Muayene", "clinicName": "PatiVet Serdivan Veteriner Kliniği", "appointmentCount": 2, "completedCount": 1, "totalRevenue": 750.00 }
+  ],
+  "totalAppointments": 12, "totalCompleted": 7, "totalRevenue": 13500.00
+}
+```
+(Liste kısaltılmıştır.) Üye token'ıyla aynı istek `403`, token olmadan `401` döner. Rapor, randevuları tarih/klinik filtresinden
+geçirip hizmete göre gruplayan (`GroupBy`), sayıp toplayan (`Count`, `Sum`) ve ciroya göre sıralayan bir LINQ sorgusudur.
 
 Hazır istek örnekleri: [`src/VeterinerKlinigi.Web/VeterinerKlinigi.Web.http`](src/VeterinerKlinigi.Web/VeterinerKlinigi.Web.http) (Visual Studio'da dosyayı açıp "Send request" ile çalıştırılır; Postman ile de aynı istekler atılabilir).
 
@@ -247,14 +417,16 @@ Hazır istek örnekleri: [`src/VeterinerKlinigi.Web/VeterinerKlinigi.Web.http`](
 Uygulama `/mcp` adresinde bir MCP sunucusu yayınlar. Yapay zekâ asistanları (Claude Desktop, VS Code, MCP Inspector) bu araçları çağırabilir.
 Araçlar REST API ile **aynı servisleri** (`IAppointmentService`, `IVaccinationService` ...) kullanır; kural ve sahiplik kontrolleri aynıdır.
 
-| Araç | Açıklama |
-|---|---|
-| `uygun_saatler` | Hizmet ve tarih için boş hekim/saatleri listeler |
-| `asi_takvimi` | Hayvan adı veya id'sine göre aşı geçmişi, yaklaşan ve geciken dozlar |
-| `randevu_olustur` | Randevu talebi oluşturur (çakışma kontrolüyle) |
-| `hayvanlarim` | Kullanıcının evcil hayvanları |
-| `hizmet_listesi` | Hizmetler (id, süre, ücret) |
-| `randevularim` | Kullanıcının randevuları (durum filtresiyle) |
+| Araç | Tür | Açıklama |
+|---|---|---|
+| `uygun_saatler` | Okuma | Hizmet ve tarih için o gün boş olan hekim ve saatleri listeler |
+| `asi_takvimi` | Okuma | Hayvan adı veya id'sine göre aşı geçmişi, yaklaşan ve geciken dozlar |
+| `randevu_olustur` | **Yazma** | "Bekliyor" durumunda randevu oluşturur; çakışma varsa nedenini açıklar |
+| `hayvanlarim` | Okuma | Kullanıcının evcil hayvanları (id'leriyle) |
+| `hizmet_listesi` | Okuma | Hizmetler (id, süre, ücret) |
+| `randevularim` | Okuma | Kullanıcının randevuları (durum filtresiyle) |
+
+Araçların kodu: [`src/VeterinerKlinigi.Web/Mcp/VeterinerKlinigiTools.cs`](src/VeterinerKlinigi.Web/Mcp/VeterinerKlinigiTools.cs).
 
 **MCP Inspector ile test:**
 
@@ -271,6 +443,28 @@ REST API ve MCP istekleri de hemen **401** almaya başlar (her istekte hesap dur
 > MCP Inspector'ın yeni (2.x) arayüzünde: **Servers → Add Servers** ile `Streamable HTTP` ve `http://localhost:5080/mcp` adresli
 > bir sunucu ekleyin, **Settings → Custom Headers** bölümüne `Authorization: Bearer <token>` yazın, ardından sunucunun anahtarını
 > açıp **Tools** sekmesine geçin.
+
+**Yetki ve veri izolasyonu:** `/mcp` ucu JWT ile korunur (`RequireAuthorization`). Araçlar token sahibinin kimliğiyle
+çalışır; örneğin `zehra.aydin@` hesabıyla `asi_takvimi(hayvanAdi = "Pamuk")` çağrılırsa *"'Pamuk' adında bir evcil hayvanınız bulunamadı."*
+cevabı döner, çünkü Pamuk başka bir üyenin hayvanıdır.
+
+**Veri yazan araç örneği — `randevu_olustur`** (JSON-RPC, üye token'ıyla):
+
+```json
+{ "jsonrpc": "2.0", "id": 8, "method": "tools/call",
+  "params": { "name": "randevu_olustur",
+              "arguments": { "petId": 2, "serviceId": 1, "veterinarianId": 1, "appointmentDate": "2026-12-11T11:00" } } }
+```
+```json
+{
+  "mesaj": "Randevu talebiniz alındı: Karabaş, 11.12.2026 11:00. Onay bekleniyor.",
+  "randevuId": 27, "durum": "Bekliyor", "hayvan": "Karabaş", "hizmet": "Genel Muayene",
+  "veteriner": "Vet. Hek. Ayşe Yılmaz", "klinik": "PatiVet Serdivan Veteriner Kliniği",
+  "baslangic": "11.12.2026 11:00", "bitis": "11:30", "sureDakika": 30, "ucretTL": 750.00
+}
+```
+Aynı hekimin dolu saatine (10:15) istek atılırsa araç hata döner ve nedenini açıklar:
+*"Çakışma: Seçilen saat dolu: Vet. Hek. Ayşe Yılmaz hekiminin 10:00-10:30 arasında başka bir randevusu var. 'Genel Muayene' 30 dakika sürdüğü için 10:15-10:45 aralığı bu randevuyla çakışıyor."*
 
 **MCP Inspector'dan `asi_takvimi` aracının çağrılması** (üye hesabıyla, `hayvanAdi = Pamuk`):
 
@@ -395,10 +589,29 @@ Tüm paneller telefon ekranına uyumludur; menü yatay kayar, tablolar kart list
 - Boş durum (kayıt yok), hata (404/403) ve yükleniyor durumları için ayrı tasarımlar
 - İstemci tarafı doğrulama mesajları Türkçe; sunucu tarafı kurallarla aynı
 
+## Ödev gereksinimlerinin karşılanması
+
+| Gereksinim | Projede nerede? |
+|---|---|
+| Klinik tanımları, çalışma saatleri, hizmet süre/ücret | Admin → Klinikler, Hizmetler (`Clinics`, `Services`) |
+| Hekim, uzmanlık, verebildiği hizmetler, müsaitlik | Admin → Veterinerler, Müsaitlik; Veteriner → Müsaitlik saatlerim |
+| Üyelik, birden fazla evcil hayvan (tür, ırk, doğum tarihi, kilo, fotoğraf) | Kayıt ol; Üye → Evcil hayvanlarım |
+| Aşı kayıtları (ad, tarih, sonraki doz) | Veteriner/Admin → hayvan sayfası; Üye → Aşı takvimi |
+| Muayene notu | Veteriner → randevu → "Muayeneyi tamamla" |
+| Randevu, çakışma kontrolü (hizmet süresi dahil), onay mekanizması | Üye → Yeni randevu; `AppointmentManager`; Veteriner/Admin → Onayla/Reddet |
+| REST API, LINQ filtreleme, DTO, durum kodları | [REST API](#rest-api) bölümü |
+| MCP sunucusu (6 araç, 1'i veri yazan), aynı servis katmanı, yetkilendirme | [MCP sunucusu](#mcp-sunucusu-model-context-protocol) bölümü |
+| CRUD: Klinik, Hizmet, Veteriner, Evcil Hayvan, Aşı Kaydı, Randevu | Admin paneli + Üye/Veteriner panelleri |
+| İstemci + sunucu doğrulama | jQuery Validation (unobtrusive) + DataAnnotations + iş kuralları |
+| Admin paneli, kayıt sayfası | `/Admin`, `/Account/Register` |
+| Rol bazlı yetki (Admin, Veteriner, Üye + Sekreter) | `[Authorize(Roles = ...)]`, `AccessScopes` (id değiştirerek erişim → 404) |
+| Admin hesabı `ogrencinumarasi@sakarya.edu.tr` / `sau` | `b241210351@sakarya.edu.tr` / `sau` |
+| Gizli bilgiler depoda değil | JWT anahtarı ve parolalı bağlantı dizesi user-secrets / ortam değişkeni |
+
 ## Geliştirme süreci
 
 Proje aşamalar hâlinde geliştirildi; başlangıç planı: [docs/gelistirme-plani.md](docs/gelistirme-plani.md).
-Commit geçmişi GitHub'da **10'dan fazla farklı günde** commit içerir (17, 21, 22, 23, 24, 27, 29, 30 Kasım; 2, 3 Aralık 2026 ...).
+Commit geçmişi GitHub'da **en az 14 farklı günde** commit içerir (17, 21, 22, 23, 24, 27, 29, 30 Kasım; 2, 3, 4, 5, 7, 9 Aralık 2026).
 Kontrol etmek için depo klasöründe:
 
 ```bash

@@ -16,6 +16,10 @@ public class VaccinationsController : VaccinationsControllerBase
     {
     }
 
+    // GET: /Admin/Vaccinations — tüm evcil hayvanların aşı geçmişi ve takvimi
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        => View(await VaccinationService.GetSchedulesAsync(cancellationToken));
+
     protected override IActionResult BackToPet(int petId) => RedirectToAction("Details", "Pets", new { id = petId });
 
     protected override string PetUrl(int petId) => Url.Action("Details", "Pets", new { id = petId })!;
